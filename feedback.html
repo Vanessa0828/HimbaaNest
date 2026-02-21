@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HimbaaNest - Feedback</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* --- Root Variables (Synced) --- */
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-matcha-dark: #66BB6A;
+            --color-forest-green: #388E3C; 
+            --color-sabah-earth: #795548; 
+            --color-text-dark: #1e293b;
+            --color-card-bg: rgba(255, 255, 255, 0.95);
+            --color-star-gold: #fbbf24;
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        /* --- Base Layout --- */
+        body {
+            font-family: var(--font-primary);
+            margin: 0; padding: 0;
+            color: var(--color-text-dark);
+            background: #f1f5f9 url('assets/images/mainpage.jpg') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            width: 100vw;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1;
+        }
+
+        .main-view {
+            position: relative; z-index: 2;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* --- Boxed Container --- */
+        .menu-container {
+            background-color: #ffffff;
+            width: 100%; max-width: 450px; height: 100%;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 450px) {
+            .menu-container { height: 92vh; border-radius: 24px; margin-top: 4vh; border: 1px solid rgba(0,0,0,0.05); }
+        }
+
+        /* --- Header --- */
+        .menu-header {
+            flex-shrink: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .brand-cluster { display: flex; align-items: center; gap: 10px; }
+        .header-logo { width: 38px; height: 38px; background-color: white; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-matcha-medium); }
+        .site-name { font-family: var(--font-secondary); font-size: 18px; font-weight: 700; color: var(--color-sabah-earth); }
+
+        .back-btn-circle {
+            width: 35px; height: 35px; border-radius: 50%;
+            background: var(--color-matcha-light);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--color-forest-green); text-decoration: none;
+            transition: 0.2s;
+        }
+
+        /* --- Scrollable Content --- */
+        .scroll-content {
+            flex-grow: 1; overflow-y: auto; 
+            padding: 20px 25px 100px 25px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scroll-content::-webkit-scrollbar { width: 0; background: transparent; }
+
+        .page-title { font-family: var(--font-secondary); font-size: 24px; font-weight: 700; color: var(--color-forest-green); margin-bottom: 5px; }
+        .page-subtitle { font-size: 13px; font-weight: 600; color: #94a3b8; margin-bottom: 25px; display: block; }
+
+        /* Product Context Card */
+        .product-card {
+            display: flex; align-items: center; gap: 15px;
+            background: #f8fafc; padding: 12px; border-radius: 18px;
+            margin-bottom: 30px; border: 1px solid #f1f5f9;
+        }
+        .product-img { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; }
+        .product-name { font-weight: 700; font-size: 15px; color: var(--color-sabah-earth); }
+
+        /* Form Styling */
+        .form-label { display: block; font-weight: 800; color: #94a3b8; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; margin-bottom: 12px; }
+
+        .star-rating { display: flex; justify-content: center; gap: 10px; font-size: 36px; color: #e2e8f0; margin-bottom: 10px; }
+        .star-rating i { cursor: pointer; transition: 0.2s; }
+        .star-rating i.active { color: var(--color-star-gold); transform: scale(1.1); }
+        .rating-desc { text-align: center; font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 30px; }
+
+        .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 30px; }
+        .tag-btn { 
+            padding: 10px 18px; border-radius: 25px; border: 1.5px solid #e2e8f0; 
+            font-size: 13px; font-weight: 700; color: #64748b; background: white; transition: 0.2s;
+        }
+        .tag-btn.active { background: var(--color-forest-green); color: white; border-color: var(--color-forest-green); box-shadow: 0 4px 10px rgba(56, 142, 60, 0.2); }
+
+        textarea { 
+            width: 100%; border-radius: 18px; border: 1.5px solid #e2e8f0; padding: 15px; 
+            font-size: 14px; font-family: inherit; height: 120px; outline: none; transition: 0.3s;
+        }
+        textarea:focus { border-color: var(--color-forest-green); background: #f0fdf4; }
+
+        .submit-btn { 
+            width: 100%; background: var(--color-sabah-earth); color: white; padding: 18px; 
+            border-radius: 20px; font-weight: 800; font-size: 16px; margin-top: 20px;
+            box-shadow: 0 10px 20px -5px rgba(121, 85, 72, 0.4); transition: 0.2s;
+        }
+        .submit-btn:disabled { opacity: 0.5; transform: none; box-shadow: none; }
+        .submit-btn:active { transform: scale(0.97); }
+
+        .status-popup { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 25px; border-radius: 30px; font-size: 13px; font-weight: 700; z-index: 1000; transition: 0.3s; opacity: 0; pointer-events: none; }
+        .status-popup.show { opacity: 1; transform: translate(-50%, -10px); }
+    </style>
+</head>
+
+<body>
+    <div class="main-view">
+        <div class="menu-container">
+            
+            <header class="menu-header">
+                <div class="brand-cluster">
+                    <a href="emenu.html" id="back-link" class="back-btn-circle">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <img src="assets/images/logo-sabah.png" alt="Logo" class="header-logo" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+                    <span class="site-name">HimbaaNest</span>
+                </div>
+                <a href="cart.html" class="text-purple-600 text-xl"><i class="fas fa-shopping-basket"></i></a>
+            </header>
+
+            <div class="scroll-content">
+                <h1 class="page-title">Rate & Review</h1>
+                <span class="page-subtitle">Help us improve your Sabah dining experience</span>
+
+                <div class="product-card">
+                    <img id="product-img" src="" alt="Product" class="product-img" onerror="this.src='https://placehold.co/100x100?text=Food'">
+                    <span id="product-name" class="product-name">Loading item...</span>
+                </div>
+
+                <form id="feedback-form">
+                    <label class="form-label text-center">Your Rating</label>
+                    <div id="star-input" class="star-rating">
+                        <i class="far fa-star" data-val="1"></i>
+                        <i class="far fa-star" data-val="2"></i>
+                        <i class="far fa-star" data-val="3"></i>
+                        <i class="far fa-star" data-val="4"></i>
+                        <i class="far fa-star" data-val="5"></i>
+                    </div>
+                    <p id="rating-text" class="rating-desc">Tap a star to rate</p>
+
+                    <label class="form-label">What was great?</label>
+                    <div class="tag-grid" id="tag-input">
+                        <button type="button" class="tag-btn" data-tag="Authentic">Authentic</button>
+                        <button type="button" class="tag-btn" data-tag="Spicy">Spicy 🔥</button>
+                        <button type="button" class="tag-btn" data-tag="Fresh">Fresh</button>
+                        <button type="button" class="tag-btn" data-tag="Value">Good Value</button>
+                        <button type="button" class="tag-btn" data-tag="Tasty">Tasty</button>
+                    </div>
+
+                    <label class="form-label">Comments (Optional)</label>
+                    <textarea id="comment-input" placeholder="Tell us more about the dish..."></textarea>
+
+                    <button type="submit" id="submit-btn" class="submit-btn" disabled>Submit Feedback</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="status-popup">Thank you! Feedback received.</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test'; 
+        const firebaseConfig = {
+          apiKey: "AIzaSyDSk2hNYwD3nOrbll3nwm6jeoSKlcXaDFQ",
+          authDomain: "himbaanest-emenu.firebaseapp.com",
+          projectId: "himbaanest-emenu",
+          storageBucket: "himbaanest-emenu.firebasestorage.app",
+          messagingSenderId: "495305252745",
+          appId: "1:495305252745:web:9b5defdc9be73afc85cb58"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        let userId = null;
+        let rating = 0;
+        let tags = [];
+        const productId = new URLSearchParams(window.location.search).get('id');
+
+        // UI: Stars
+        document.querySelectorAll('#star-input i').forEach(star => {
+            star.onclick = () => {
+                rating = parseInt(star.dataset.val);
+                updateStars();
+                document.getElementById('submit-btn').disabled = false;
+            };
+        });
+
+        function updateStars() {
+            const icons = document.querySelectorAll('#star-input i');
+            const labels = ["", "Disappointing", "Average", "Good", "Excellent", "Exceptional!"];
+            icons.forEach((s, i) => {
+                s.className = (i < rating) ? 'fas fa-star active' : 'far fa-star';
+            });
+            document.getElementById('rating-text').textContent = labels[rating];
+        }
+
+        // UI: Tags
+        document.querySelectorAll('#tag-input button').forEach(btn => {
+            btn.onclick = () => {
+                const tag = btn.dataset.tag;
+                btn.classList.toggle('active');
+                if (tags.includes(tag)) tags = tags.filter(t => t !== tag);
+                else tags.push(tag);
+            };
+        });
+
+        // Form Submit
+        document.getElementById('feedback-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'feedback'), {
+                    userId, productId, rating, tags,
+                    comment: document.getElementById('comment-input').value.trim(),
+                    timestamp: serverTimestamp(),
+                    tableNumber: localStorage.getItem('tableNumber') || "??"
+                });
+                
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => window.location.href = `product_detail.html?id=${productId}`, 2000);
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = "Try Again";
+            }
+        };
+
+        async function init() {
+            const cred = await signInAnonymously(auth);
+            userId = cred.user.uid;
+
+            if (productId) {
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'menu_items', productId));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById('product-name').textContent = data.name;
+                    document.getElementById('product-img').src = data.image_url;
+                    document.getElementById('back-link').href = `product_detail.html?id=${productId}`;
+                }
+            } else {
+                window.location.href = "emenu.html";
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

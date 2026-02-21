@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HimbaaNest QR Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background: #f8fafc; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-grid { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+            .qr-card { border: 2px solid #000; break-inside: avoid; }
+        }
+        .qr-card {
+            background: white; padding: 20px; border-radius: 15px;
+            text-align: center; border: 1px solid #e2e8f0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        /* Ensure QR image/canvas is centered */
+        .qr-target img, .qr-target canvas { margin: 0 auto; }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- CONTROLS (Hidden when printing) -->
+    <div class="no-print max-w-4xl mx-auto mb-10 bg-white p-6 rounded-2xl shadow-lg border border-emerald-100">
+        <h1 class="text-2xl font-bold text-emerald-900 mb-6">🖨️ QR Code Factory</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Table Section -->
+            <div>
+                <h3 class="font-bold text-lg mb-2">1. Table QRs</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase">Website URL / Local IP</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="base-url" value="https://himbaanest-emenu.web.app" class="w-full border p-2 rounded-lg font-mono text-sm" placeholder="http://192.168.0.1:5500">
+                            <button onclick="toggleLocalHelp()" class="bg-blue-100 text-blue-600 px-3 rounded-lg text-xs font-bold hover:bg-blue-200 whitespace-nowrap" title="How to test on phone?">Phone Test?</button>
+                        </div>
+                        
+                        <!-- Local Network Helper -->
+                        <div id="local-help-box" class="hidden mt-2 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800 leading-relaxed">
+                            <strong>To view on phone without deploying:</strong>
+                            <ol class="list-decimal ml-4 mt-1 space-y-1">
+                                <li>Connect Laptop & Phone to <b>same WiFi</b>.</li>
+                                <li>Run site via Live Server (port 5500 usually).</li>
+                                <li>Find Laptop IP (Win: <code>ipconfig</code>, Mac: <code>ipconfig getifaddr en0</code>).</li>
+                                <li>Type IP like: <code>http://192.168.1.5:5500</code></li>
+                                <li class="text-red-500 font-bold">IMPORTANT: Use HTTP, not HTTPS!</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="flex-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase">From Table</label>
+                            <input type="number" id="start-num" value="1" class="w-full border p-2 rounded-lg">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase">To Table</label>
+                            <input type="number" id="end-num" value="10" class="w-full border p-2 rounded-lg">
+                        </div>
+                    </div>
+                    <button onclick="generateTableQRs()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg hover:bg-emerald-700">Generate Tables</button>
+                    <div id="protocol-warning" class="hidden text-[10px] text-red-500 font-bold mt-1 text-center">
+                        <i class="fas fa-exclamation-circle"></i> Auto-switched to HTTP for local testing.
+                    </div>
+                </div>
+            </div>
+
+            <!-- WiFi Section -->
+            <div class="border-l pl-8 border-slate-100">
+                <h3 class="font-bold text-lg mb-2">2. WiFi QR</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase">Network Name (SSID)</label>
+                        <input type="text" id="wifi-ssid" placeholder="HimbaaNest_Guest" class="w-full border p-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase">Password</label>
+                        <input type="text" id="wifi-pass" placeholder="password123" class="w-full border p-2 rounded-lg">
+                    </div>
+                    <div class="flex gap-2">
+                         <select id="wifi-type" class="border p-2 rounded-lg text-sm"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Open</option></select>
+                        <button onclick="generateWiFiQR()" class="flex-1 bg-blue-600 text-white font-bold py-2 rounded-lg hover:bg-blue-700">Create WiFi Card</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6 pt-4 border-t text-center">
+            <button onclick="window.print()" class="bg-slate-800 text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-black"><i class="fas fa-print mr-2"></i> Print All Cards</button>
+        </div>
+    </div>
+
+    <!-- PRINTABLE AREA -->
+    <div id="qr-container" class="print-grid grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+        <!-- QRs will appear here -->
+    </div>
+
+    <script>
+        function toggleLocalHelp() {
+            const box = document.getElementById('local-help-box');
+            box.classList.toggle('hidden');
+        }
+
+        function generateTableQRs() {
+            const container = document.getElementById('qr-container');
+            const warningBox = document.getElementById('protocol-warning');
+            container.innerHTML = '';
+            warningBox.classList.add('hidden');
+            
+            let base = document.getElementById('base-url').value.trim();
+            
+            // CLEANUP: Ensure no double slashes or double filenames
+            if (base.endsWith('/')) base = base.slice(0, -1);
+            if (base.endsWith('/index.html')) base = base.substring(0, base.length - 11); // Remove it so we can append it cleanly
+
+            // AUTO-FIX: Force HTTP for local IP addresses to prevent SSL Errors on phone
+            const isLocalIP = base.includes('192.168.') || base.includes('10.') || base.includes('172.');
+            if (isLocalIP && base.startsWith('https://')) {
+                base = base.replace('https://', 'http://');
+                document.getElementById('base-url').value = base;
+                warningBox.classList.remove('hidden');
+            }
+            
+            const start = parseInt(document.getElementById('start-num').value);
+            const end = parseInt(document.getElementById('end-num').value);
+            
+            for (let i = start; i <= end; i++) {
+                // FORCE: Always point to index.html with table param
+                const url = `${base}/index.html?table=${i}`;
+                
+                const card = document.createElement('div');
+                card.className = 'qr-card';
+                
+                // Structure with URL text for verification
+                card.innerHTML = `
+                    <div class="font-bold text-emerald-800 text-xl mb-2">HimbaaNest</div>
+                    <div class="qr-target p-2 border-2 border-emerald-500 rounded-lg mb-2 bg-white"></div>
+                    <div class="text-sm font-bold text-slate-600 uppercase tracking-widest">Table ${i}</div>
+                    <div class="text-[9px] text-slate-400 mt-1 break-all max-w-[150px] leading-tight">${url}</div>
+                `;
+                
+                container.appendChild(card);
+                
+                // Generate QR into the specific target div we just created
+                const qrTarget = card.querySelector('.qr-target');
+                new QRCode(qrTarget, { 
+                    text: url, 
+                    width: 128, 
+                    height: 128,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        function generateWiFiQR() {
+            const container = document.getElementById('qr-container');
+            const ssid = document.getElementById('wifi-ssid').value;
+            const pass = document.getElementById('wifi-pass').value;
+            const type = document.getElementById('wifi-type').value;
+
+            if(!ssid) return alert("Please enter a WiFi Network Name");
+
+            const wifiString = `WIFI:S:${ssid};T:${type};P:${pass};;`;
+
+            const card = document.createElement('div');
+            card.className = 'qr-card border-blue-200 bg-blue-50';
+            
+            card.innerHTML = `
+                <div class="font-bold text-blue-800 text-xl mb-2"><i class="fas fa-wifi"></i> Free WiFi</div>
+                <div class="qr-target p-2 border-2 border-blue-500 rounded-lg mb-2 bg-white"></div>
+                <div class="text-sm font-bold text-slate-600">${ssid}</div>
+                <div class="text-[10px] text-slate-400 mt-1">Scan to Connect</div>
+            `;
+            container.appendChild(card);
+            
+            // Generate QR into the target div
+            const qrTarget = card.querySelector('.qr-target');
+            new QRCode(qrTarget, { 
+                text: wifiString, 
+                width: 128, 
+                height: 128,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.Q
+            });
+        }
+    </script>
+</body>
+</html>

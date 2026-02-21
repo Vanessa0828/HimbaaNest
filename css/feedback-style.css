@@ -1,0 +1,314 @@
+/* --- Root Variables (HimbaaNest Branding Consistency) --- */
+:root {
+    --color-matcha-light: #E8F5E9;
+    --color-matcha-medium: #A5D6A7;
+    --color-matcha-dark: #66BB6A;
+    --color-forest-green: #388E3C; 
+    --color-sabah-earth: #795548; 
+    --color-text-dark: #333333;
+    --color-text-light: #FFFFFF;
+    --color-card-bg: rgba(255, 255, 255, 0.95);
+    --color-star-gold: #FFC107;
+    --font-primary: 'Quicksand', sans-serif;
+    --font-secondary: 'Noto Serif', serif;
+}
+
+/* --- Base Styles and Background --- */
+body {
+    font-family: var(--font-primary);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-dark);
+    line-height: 1.6;
+    background: url('../assets/images/mainpage.jpg') no-repeat center center fixed; 
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+body::before { /* Background Overlay */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+    z-index: 1;
+}
+
+.main-view {
+    position: relative;
+    width: 100%;
+    height: 100vh; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5vw;
+    box-sizing: border-box;
+    z-index: 2;
+    overflow-y: hidden;
+}
+
+/* --- Menu Container (The White Card) --- */
+.menu-container {
+    background-color: var(--color-card-bg);
+    border-radius: 20px;
+    padding: 20px 0; 
+    max-width: 450px; 
+    width: 95vw; 
+    min-height: 90vh; 
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden; 
+}
+
+/* --- Header & Title --- */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5vw; 
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.brand-info { display: flex; align-items: center; gap: 10px; }
+.header-logo { width: 35px; height: 35px; background-color: var(--color-sabah-earth); border-radius: 50%; padding: 5px; filter: invert(100%) saturate(0%) brightness(150%); }
+.site-name { font-family: var(--font-secondary); font-size: 20px; font-weight: 700; color: var(--color-sabah-earth); }
+.header-icons .cart-icon { font-size: clamp(24px, 6vw, 28px); color: var(--color-forest-green); cursor: pointer; }
+
+/* Back Link/Page Title Header */
+.content-header {
+    padding: 10px 5vw 20px 5vw;
+}
+
+.back-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--color-text-dark);
+    margin-bottom: 20px;
+}
+.back-icon { font-size: clamp(18px, 4.5vw, 22px); color: var(--color-sabah-earth); margin-right: 10px; }
+.category-main-title { font-family: var(--font-secondary); font-size: clamp(20px, 5.5vw, 26px); font-weight: 700; color: var(--color-text-dark); }
+.page-title {
+    font-family: var(--font-secondary);
+    font-size: clamp(24px, 6vw, 30px);
+    font-weight: 700;
+    color: var(--color-forest-green);
+    margin: 0;
+}
+
+/* --- SCROLLABLE CONTENT --- */
+.feedback-scroll-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 0 5vw 20px 5vw;
+}
+.feedback-scroll-content::-webkit-scrollbar { display: none; }
+
+/* --- PRODUCT CONTEXT SECTION --- */
+.product-context {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+    margin-bottom: 25px;
+}
+.context-image {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.context-name {
+    font-family: var(--font-secondary);
+    font-size: clamp(18px, 4.5vw, 22px);
+    color: var(--color-sabah-earth);
+    margin: 0;
+}
+
+/* --- FORM STYLING --- */
+#feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.form-group label {
+    display: block;
+    font-size: clamp(15px, 3.5vw, 17px);
+    font-weight: 600;
+    color: var(--color-text-dark);
+    margin-bottom: 8px;
+}
+
+/* 1. Star Rating Input */
+.rating-group {
+    text-align: center;
+}
+.star-rating-input {
+    display: inline-flex; 
+    font-size: clamp(35px, 9vw, 45px); 
+    cursor: pointer;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+.star-icon {
+    color: #ccc; 
+    transition: all 0.2s ease;
+}
+.star-icon.filled {
+    color: var(--color-star-gold); 
+}
+.rating-label-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #888;
+    margin-top: 5px;
+    transition: color 0.3s;
+}
+
+/* 2. Quick Tags Styling */
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+}
+.feedback-tag {
+    padding: 8px 16px;
+    border: 1.5px solid var(--color-matcha-medium);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-sabah-earth);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.feedback-tag.selected {
+    background-color: var(--color-forest-green);
+    color: white;
+    border-color: var(--color-forest-green);
+    transform: scale(1.05);
+}
+
+/* 3. Text Area */
+#review-text {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 1px solid var(--color-matcha-medium);
+    border-radius: 12px;
+    font-family: var(--font-primary);
+    font-size: 16px;
+    background-color: var(--color-matcha-light);
+    resize: none;
+    box-sizing: border-box;
+}
+#review-text:focus {
+    outline: none;
+    border-color: var(--color-forest-green);
+    box-shadow: 0 0 0 3px rgba(56, 142, 60, 0.1);
+}
+.char-count {
+    display: block;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 700;
+    color: #888;
+    margin-top: 5px;
+}
+
+/* 4. Submit Button */
+.submit-btn {
+    background-color: var(--color-forest-green); 
+    color: var(--color-text-light);
+    border: none;
+    border-radius: 30px;
+    padding: 16px 0;
+    font-size: clamp(18px, 4.5vw, 20px);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(56, 142, 60, 0.2);
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+.submit-btn:hover:not(:disabled) {
+    background-color: var(--color-matcha-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(56, 142, 60, 0.3);
+}
+.submit-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+.submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* --- Floating Chat Button --- */
+.chat-fab {
+    position: absolute; 
+    bottom: 20px; 
+    right: 20px; 
+    background-color: var(--color-forest-green); 
+    color: var(--color-text-light);
+    border: none;
+    border-radius: 50%;
+    width: clamp(55px, 12vw, 60px); 
+    height: clamp(55px, 12vw, 60px);
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10; 
+}
+.chat-fab:hover {
+    background-color: var(--color-matcha-dark);
+    transform: scale(1.05);
+}
+
+/* --- Status Message Popup --- */
+.status-message {
+    position: fixed;
+    bottom: 90px; 
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 1000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+}
+.status-message.error { background-color: var(--color-error); }
+.status-message.hidden { opacity: 0; transform: translate(-50%, 20px); pointer-events: none; }
+
+/* --- Mobile Adjustments --- */
+@media (max-width: 480px) {
+    .menu-container { padding: 15px 0; min-height: 98vh; }
+    .content-header { padding: 10px 4vw 15px 4vw; }
+    .feedback-scroll-content { padding: 0 4vw 20px 4vw; }
+    .context-image { width: 60px; height: 60px; }
+    .star-rating-input { font-size: 38px; gap: 8px; }
+    .submit-btn { padding: 14px 0; font-size: 17px; }
+}

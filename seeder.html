@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HimbaaNest - Master Database Seeder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background-color: #f8fafc; }
+        .log-box {
+            background: #0f172a;
+            color: #10b981;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            height: 350px;
+            overflow-y: auto;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #1e293b;
+        }
+        .step-card { transition: all 0.3s ease; border: 2px solid #f1f5f9; }
+        .step-card.active { border-color: #059669; background: #ecfdf5; }
+        .progress-bar { height: 4px; background: #10b981; transition: width 0.3s; width: 0%; }
+    </style>
+</head>
+<body class="min-h-screen py-10 flex items-center justify-center p-6">
+
+    <div class="bg-white w-full max-w-2xl rounded-[40px] shadow-2xl p-10 border border-slate-100">
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl">
+                <i class="fas fa-database text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Master Seeder v8.0</h1>
+            <p class="text-slate-500 text-sm">Targeting App ID: <span class="font-mono text-emerald-600 font-bold">himbaanest-local-test</span></p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- STEP 1: ROLES -->
+            <div id="step-1" class="step-card p-6 rounded-3xl">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-slate-600">1</div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-slate-800">Admin Whitelist</h3>
+                        <input type="email" id="admin-email" placeholder="admin@himbaanest.com" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none mb-3 text-sm mt-2">
+                        <button id="btn-roles" class="bg-slate-800 text-white px-6 py-2 rounded-xl text-xs font-bold hover:bg-black transition-all">Set Super Admin</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: SYNC MENU -->
+            <div id="step-2" class="step-card p-6 rounded-3xl">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-slate-600">2</div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-slate-800">Catalog Sync (35 Items)</h3>
+                        <p class="text-xs text-slate-400 mb-4">Populates 15 Foods, 10 Drinks, 10 Addons with standardized IDs.</p>
+                        <button id="btn-menu" class="bg-emerald-600 text-white px-6 py-2 rounded-xl text-xs font-bold hover:bg-emerald-700 transition-all">Overload Catalog</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: DEEP ANALYTICS -->
+            <div id="step-3" class="step-card p-6 rounded-3xl">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-slate-600">3</div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-slate-800">Deep History (3 Months)</h3>
+                        <p class="text-xs text-slate-400 mb-4">Simulates 90 days of peak-hour sales data for line graphs.</p>
+                        <div class="w-full bg-slate-100 rounded-full h-1 mb-4 overflow-hidden">
+                            <div id="history-progress" class="progress-bar"></div>
+                        </div>
+                        <button id="btn-history" class="bg-amber-500 text-white px-6 py-2 rounded-xl text-xs font-bold hover:bg-amber-600 transition-all">Seed Sales Archives</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: FEEDBACK SEEDER -->
+            <div id="step-4" class="step-card p-6 rounded-3xl">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-slate-600">4</div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-slate-800">Customer Feedback Hub</h3>
+                        <p class="text-xs text-slate-400 mb-4">Generate 20+ realistic reviews with varying ratings and tags.</p>
+                        <button id="btn-feedback" class="bg-rose-500 text-white px-6 py-2 rounded-xl text-xs font-bold hover:bg-rose-600 transition-all">Seed User Feedback</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="log" class="log-box mt-4">Waiting for sync command...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, writeBatch, serverTimestamp, Timestamp, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test'; 
+        const firebaseConfig = {
+          apiKey: "AIzaSyDSk2hNYwD3nOrbll3nwm6jeoSKlcXaDFQ",
+          authDomain: "himbaanest-emenu.firebaseapp.com",
+          projectId: "himbaanest-emenu",
+          storageBucket: "himbaanest-emenu.firebasestorage.app",
+          messagingSenderId: "495305252745",
+          appId: "1:495305252745:web:9b5defdc9be73afc85cb58",
+          measurementId: "G-VXTBZS3612"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const logEl = document.getElementById('log');
+
+        function addLog(msg, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#ef4444' : (type === 'success' ? '#10b981' : '#10b981');
+            logEl.innerHTML += `<div style="color:${color}">[${time}] ${msg}</div>`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        const MENU_DATA = {
+            // --- FOODS (15 Items) ---
+            'foods_hinava': { name: 'Hinava Ginappan', price: 18.00, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 1, description: 'Traditional Sabahan raw fish salad marinated with lime and ginger.', image_url: 'assets/images/food-hinava.jpg' },
+            'foods_bosou': { name: 'Bosou Ikan Spicy', price: 14.00, category: 'Foods', traits: ['sabah', 'spicy'], spiceLevel: 3, description: 'Aromatic fermented fish delicacies with local herbs.', image_url: 'https://placehold.co/400x300?text=Bosou+Ikan' },
+            'foods_veggie_medley': { name: 'Dusun Veggie Medley', price: 14.00, category: 'Foods', traits: ['vegetarian', 'sabah'], spiceLevel: 0, description: 'Sautéed forest greens with wild ginger.', image_url: 'https://placehold.co/400x300?text=Veggie+Medley' },
+            'foods_sinalau_bakas': { name: 'Sinalau Bakas (Wild Boar)', price: 22.00, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 1, description: 'Authentic wood-fire smoked wild boar meat.', image_url: 'https://placehold.co/400x300?text=Sinalau+Bakas' },
+            'foods_ngiu_chap': { name: 'Sabah Ngiu Chap', price: 16.50, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 1, description: 'Beef noodle soup with mixed tendon and brisket.', image_url: 'assets/images/food-ngiu-chap.jpg' },
+            'foods_tuaran_mee': { name: 'Tuaran Mee Special', price: 13.00, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 0, description: 'Handmade egg noodles served with crispy roasted meat.', image_url: 'assets/images/food-tuaran-mee.jpg' },
+            'foods_latok': { name: 'Latok Sea Grapes', price: 15.00, category: 'Foods', traits: ['sabah', 'vegetarian'], spiceLevel: 1, description: 'Fresh sea grapes served with calamansi and chili dip.', image_url: 'https://placehold.co/400x300?text=Latok' },
+            'foods_linopot': { name: 'Linopot Set', price: 20.00, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 0, description: 'Traditional leaf-wrapped mountain rice set.', image_url: 'https://placehold.co/400x300?text=Linopot' },
+            'foods_fish_soup': { name: 'Sabah Fish Soup', price: 18.00, category: 'Foods', traits: ['sabah'], spiceLevel: 0, description: 'Fresh local fish in a clear, tangy tomato broth.', image_url: 'https://placehold.co/400x300?text=Fish+Soup' },
+            'foods_chicken_bambangan': { name: 'Ayam Bambangan', price: 19.00, category: 'Foods', traits: ['sabah', 'recommended'], spiceLevel: 1, description: 'Savory chicken stew with wild mango for a unique sour kick.', image_url: 'assets/images/food-bambangan.jpg' },
+            'foods_spicy_wild': { name: 'Spiced Wild Meat', price: 25.00, category: 'Foods', traits: ['spicy', 'sabah'], spiceLevel: 2, description: 'Stir-fried wild meat with heavy bird eye chili and ginger.', image_url: 'https://placehold.co/400x300?text=Spiced+Wild' },
+            'foods_veggie_linangkit': { name: 'Linangkit Stew', price: 12.00, category: 'Foods', traits: ['vegetarian'], spiceLevel: 0, description: 'Hearty traditional Dusun vegetable stew with pumpkin.', image_url: 'https://placehold.co/400x300?text=Linangkit' },
+            'foods_salted_fish_sambal': { name: 'Ikan Masin Sambal', price: 14.00, category: 'Foods', traits: ['spicy', 'sabah'], spiceLevel: 3, description: 'Crispy local salted fish tossed in high-heat sambal.', image_url: 'https://placehold.co/400x300?text=Salted+Fish' },
+            'foods_bambangan_salad': { name: 'Wild Mango Salad', price: 10.00, category: 'Foods', traits: ['vegetarian', 'sabah'], spiceLevel: 0, description: 'Refreshing salad of sliced wild mango and native onions.', image_url: 'https://placehold.co/400x300?text=Mango+Salad' },
+            'foods_dusun_rice': { name: 'Dusun Fried Rice', price: 15.00, category: 'Foods', traits: ['recommended', 'sabah'], spiceLevel: 1, description: 'Fragrant fried rice with tuhau and salted fish bits.', image_url: 'https://placehold.co/400x300?text=Dusun+Rice' },
+
+            // --- DRINKS (10 Items) ---
+            'drinks_tenom_kopi': { name: 'Tenom Kopi (Hot)', price: 4.00, category: 'Drinks', drinkType: 'hot', traits: ['sabah', 'recommended'], spiceLevel: 0, description: 'Famous robust traditional coffee from Tenom.', image_url: 'assets/images/drink-hot-coffee.jpg' },
+            'drinks_mango': { name: 'Fresh Mango Juice', price: 8.00, category: 'Drinks', drinkType: 'cold', traits: ['vegetarian'], spiceLevel: 0, description: 'Pure blend of local mangoes.', image_url: 'https://placehold.co/400x300?text=Mango' },
+            'drinks_ginger_lime': { name: 'Sparkling Ginger Lime', price: 6.00, category: 'Drinks', drinkType: 'cold', traits: ['sabah'], spiceLevel: 0, description: 'Fizzy infusion of wild Sabah ginger.', image_url: 'https://placehold.co/400x300?text=Ginger+Lime' },
+            'drinks_teh_c': { name: 'Teh C Special', price: 6.50, category: 'Drinks', drinkType: 'cold', traits: ['recommended'], spiceLevel: 0, description: 'Layered tea with Gula Melaka.', image_url: 'assets/images/drink-teh-c.jpg' },
+            'drinks_kit_chai': { name: 'Kit Chai Ping', price: 5.00, category: 'Drinks', drinkType: 'cold', traits: ['sabah'], spiceLevel: 0, description: 'Refreshing calamansi lime with salted sour plum.', image_url: 'assets/images/drink-kitchai.jpg' },
+            'drinks_teh_tarik': { name: 'Signature Teh Tarik', price: 4.50, category: 'Drinks', drinkType: 'hot', traits: ['recommended'], spiceLevel: 0, description: 'Frothy pulled tea.', image_url: 'assets/images/drink-teh-tarik.jpg' },
+            'drinks_milo_dino': { name: 'Milo Dinosaur', price: 7.50, category: 'Drinks', drinkType: 'cold', traits: ['recommended'], spiceLevel: 0, description: 'Iced Milo with a mountain of powder.', image_url: 'https://placehold.co/400x300?text=Milo+Dino' },
+            'drinks_avocado': { name: 'Avocado Smoothie', price: 10.00, category: 'Drinks', drinkType: 'cold', traits: ['vegetarian'], spiceLevel: 0, description: 'Creamy avocado blend.', image_url: 'https://placehold.co/400x300?text=Avocado' },
+            'drinks_coconut': { name: 'Fresh Coconut', price: 9.00, category: 'Drinks', drinkType: 'cold', traits: ['sabah', 'vegetarian'], spiceLevel: 0, description: 'Natural sweet water in shell.', image_url: 'https://placehold.co/400x300?text=Coconut' },
+            'drinks_lime': { name: 'Zesty Lime Juice', price: 5.50, category: 'Drinks', drinkType: 'cold', traits: ['vegetarian'], spiceLevel: 0, description: 'Pure squeezed local lime.', image_url: 'https://placehold.co/400x300?text=Lime' },
+
+            // --- ADDONS (10 Items) ---
+            'addons_sambal': { name: 'Signature Sambal', price: 3.50, category: 'Addons', traits: ['spicy', 'sabah'], spiceLevel: 3, description: 'Extra serving of spicy chili paste.', image_url: 'https://placehold.co/400x300?text=Sambal' },
+            'addons_rice': { name: 'Extra White Rice', price: 2.00, category: 'Addons', traits: ['vegetarian'], spiceLevel: 0, description: 'Steamed local mountain rice.', image_url: 'https://placehold.co/400x300?text=Rice' },
+            'addons_tuhau': { name: 'Traditional Tuhau', price: 4.00, category: 'Addons', traits: ['sabah', 'recommended'], spiceLevel: 1, description: 'Wild ginger appetizer.', image_url: 'https://placehold.co/400x300?text=Tuhau' },
+            'addons_tempeh': { name: 'Fried Tempeh', price: 3.50, category: 'Addons', traits: ['vegetarian'], spiceLevel: 0, description: 'Crispy protein-rich soybeans.', image_url: 'https://placehold.co/400x300?text=Tempeh' },
+            'addons_salted_fish': { name: 'Fried Salted Fish', price: 4.50, category: 'Addons', traits: ['sabah'], spiceLevel: 0, description: 'Crispy deep-fried basung fish.', image_url: 'https://placehold.co/400x300?text=Salted+Fish' },
+            'addons_bambangan': { name: 'Bambangan Slices', price: 4.00, category: 'Addons', traits: ['sabah'], spiceLevel: 0, description: 'Preserved wild mango slices.', image_url: 'https://placehold.co/400x300?text=Bambangan' },
+            'addons_egg': { name: 'Fried Egg (Sunny Side)', price: 1.50, category: 'Addons', traits: ['recommended'], spiceLevel: 0, description: 'Perfect farm egg.', image_url: 'https://placehold.co/400x300?text=Egg' },
+            'addons_anchovies': { name: 'Fried Anchovies', price: 3.00, category: 'Addons', traits: ['sabah'], spiceLevel: 0, description: 'Crispy local ikan bilis.', image_url: 'https://placehold.co/400x300?text=Anchovies' },
+            'addons_crackers': { name: 'Prawn Crackers', price: 3.00, category: 'Addons', traits: ['recommended'], spiceLevel: 0, description: 'Large crispy prawn kerupuk.', image_url: 'https://placehold.co/400x300?text=Crackers' },
+            'addons_broth': { name: 'Extra Soup Broth', price: 5.00, category: 'Addons', traits: ['sabah'], spiceLevel: 0, description: 'Rich fish bone broth.', image_url: 'https://placehold.co/400x300?text=Soup' }
+        };
+
+        const FEEDBACK_SAMPLES = [
+            { productId: 'foods_hinava', rating: 5, tags: ['Authentic', 'Fresh'], comment: "Best Hinava I've had in Ranau! So fresh and tangy." },
+            { productId: 'foods_sinalau_bakas', rating: 5, tags: ['Authentic', 'Tasty'], comment: "The wood-fire smoke is incredible. Perfectly cooked wild boar." },
+            { productId: 'foods_bosou', rating: 4, tags: ['Spicy', 'Authentic'], comment: "Very authentic but definitely for people who like strong flavors!" },
+            { productId: 'foods_ngiu_chap', rating: 5, tags: ['Tender', 'Tasty'], comment: "The beef brisket just melts in your mouth. Best soup in town." },
+            { productId: 'drinks_tenom_kopi', rating: 5, tags: ['Strong', 'Sabah'], comment: "Proper Tenom coffee. Strong kick and aromatic." },
+            { productId: 'foods_spicy_wild', rating: 3, tags: ['Very Spicy'], comment: "A bit too spicy for me but the meat was very tender." },
+            { productId: 'addons_tuhau', rating: 5, tags: ['Authentic', 'Fresh'], comment: "Exactly like my grandmother makes it. Perfect side." },
+            { productId: 'foods_tuaran_mee', rating: 4, tags: ['Tasty'], comment: "Handmade noodles have a great texture. Good portion size." },
+            { productId: 'drinks_kit_chai', rating: 5, tags: ['Refreshing'], comment: "The sour plum adds a great depth to the lime juice." },
+            { productId: 'foods_chicken_bambangan', rating: 5, tags: ['Authentic', 'Tasty'], comment: "Bambangan mango gives it such a unique sour kick. Love it!" },
+            { productId: 'drinks_avocado', rating: 4, tags: ['Creamy'], comment: "So thick and satisfying. Not too sweet." },
+            { productId: 'foods_veggie_medley', rating: 5, tags: ['Healthy', 'Vegetarian'], comment: "Fresh local greens. Hard to findDusuan veggies this fresh." },
+            { productId: 'addons_sambal', rating: 5, tags: ['Spicy', 'Tasty'], comment: "This sambal goes with everything. Buying a jar next time!" },
+            { productId: 'drinks_teh_c', rating: 4, tags: ['Tasty'], comment: "Visuals are 10/10 and it tastes even better." },
+            { productId: 'foods_linopot', rating: 5, tags: ['Authentic', 'Great Value'], comment: "Huge portion and very traditional feeling. Highly recommend." }
+        ];
+
+        async function initAuth() {
+            addLog("Initializing secure session...");
+            await signInAnonymously(auth);
+        }
+
+        document.getElementById('btn-roles').onclick = async () => {
+            const email = document.getElementById('admin-email').value.trim().toLowerCase();
+            if (!email) return addLog("Error: Staff email required.", "error");
+            try {
+                await initAuth();
+                await setDoc(doc(db, 'artifacts', appId, 'admin_roles', 'roles'), { superAdmins: [email], admin: [], staff: [] });
+                addLog(`WHITELIST UPDATED: ${email} is now a Super Admin.`, "success");
+                document.getElementById('step-1').classList.add('active');
+            } catch (e) { addLog(e.message, "error"); }
+        };
+
+        document.getElementById('btn-menu').onclick = async () => {
+            addLog("Standardizing Catalog Database...");
+            try {
+                await initAuth();
+                const batch = writeBatch(db);
+                Object.keys(MENU_DATA).forEach(id => {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'menu_items', id);
+                    batch.set(ref, { ...MENU_DATA[id], available: true, updatedAt: serverTimestamp() });
+                });
+                await batch.commit();
+                addLog(`SYNC COMPLETE: 35 standardized items ready.`, "success");
+                document.getElementById('step-2').classList.add('active');
+            } catch (e) { addLog(e.message, "error"); }
+        };
+
+        document.getElementById('btn-history').onclick = async () => {
+            addLog("Generating 3 months of trend data...");
+            const progressBar = document.getElementById('history-progress');
+            try {
+                await initAuth();
+                const menuKeys = Object.keys(MENU_DATA);
+                const totalDays = 90;
+                
+                for (let day = totalDays; day >= 0; day--) {
+                    const batch = writeBatch(db);
+                    const date = new Date();
+                    date.setDate(date.getDate() - day);
+                    const isWeekend = [0, 5, 6].includes(date.getDay()); 
+                    const dailyVolume = isWeekend ? (Math.floor(Math.random() * 8) + 12) : (Math.floor(Math.random() * 5) + 4); 
+                    
+                    for (let i = 0; i < dailyVolume; i++) {
+                        const orderId = `hist_v8_${day}_${i}`;
+                        const orderItems = {};
+                        const variety = Math.floor(Math.random() * 3) + 1; 
+                        
+                        for (let j = 0; j < variety; j++) {
+                            const rKey = menuKeys[Math.floor(Math.random() * menuKeys.length)];
+                            const item = MENU_DATA[rKey];
+                            orderItems[rKey] = { itemId: rKey, name: item.name, price: item.price, quantity: Math.floor(Math.random() * 2) + 1 };
+                        }
+                        
+                        batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'archives', orderId), {
+                            items: orderItems, tableNumber: Math.floor(Math.random() * 15) + 1,
+                            status: 'completed', archivedAt: Timestamp.fromDate(date), updatedAt: Timestamp.fromDate(date)
+                        });
+                    }
+                    await batch.commit();
+                    const percent = Math.round(((totalDays - day) / totalDays) * 100);
+                    progressBar.style.width = percent + '%';
+                }
+                addLog("DEEP SALES ARCHIVE SEEDED.", "success");
+                document.getElementById('step-3').classList.add('active');
+            } catch (e) { addLog(e.message, "error"); }
+        };
+
+        document.getElementById('btn-feedback').onclick = async () => {
+            addLog("Seeding 25+ randomized reviews...");
+            try {
+                await initAuth();
+                const feedbackRef = collection(db, 'artifacts', appId, 'public', 'data', 'feedback');
+                
+                for (let i = 0; i < 25; i++) {
+                    const sample = FEEDBACK_SAMPLES[Math.floor(Math.random() * FEEDBACK_SAMPLES.length)];
+                    const randomDaysAgo = Math.floor(Math.random() * 30);
+                    const date = new Date();
+                    date.setDate(date.getDate() - randomDaysAgo);
+
+                    await addDoc(feedbackRef, {
+                        ...sample,
+                        tableNumber: Math.floor(Math.random() * 15) + 1,
+                        userId: 'anonymous_tester',
+                        timestamp: Timestamp.fromDate(date),
+                        status: 'new'
+                    });
+                }
+                addLog("FEEDBACK HUB POPULATED!", "success");
+                document.getElementById('step-4').classList.add('active');
+            } catch (e) { addLog(e.message, "error"); }
+        };
+    </script>
+</body>
+</html>

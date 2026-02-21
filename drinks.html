@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HimbaaNest - Drinks</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-matcha-dark: #66BB6A;
+            --color-forest-green: #388E3C; 
+            --color-sabah-earth: #795548; 
+            --color-text-dark: #1e293b;
+            --color-card-bg: rgba(255, 255, 255, 0.95);
+            --color-star-gold: #FFC107;
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            margin: 0; padding: 0;
+            color: var(--color-text-dark);
+            background: #f1f5f9 url('assets/images/mainpage.jpg') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh; width: 100vw;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; 
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1;
+        }
+
+        .main-view { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
+
+        .menu-container {
+            background-color: #ffffff;
+            width: 100%; max-width: 450px; height: 100%;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+            position: relative; overflow: hidden;
+        }
+
+        @media (min-width: 450px) { .menu-container { height: 92vh; border-radius: 24px; margin-top: 4vh; border: 1px solid rgba(0,0,0,0.05); } }
+
+        .menu-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #ffffff; border-bottom: 1px solid #f1f5f9; }
+        .brand-cluster { display: flex; align-items: center; gap: 10px; }
+        .header-logo { width: 38px; height: 38px; background-color: white; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-matcha-medium); }
+        .site-name { font-family: var(--font-secondary); font-size: 18px; font-weight: 700; color: var(--color-sabah-earth); }
+
+        .back-btn-circle { width: 35px; height: 35px; border-radius: 50%; background: var(--color-matcha-light); display: flex; align-items: center; justify-content: center; color: var(--color-forest-green); text-decoration: none; transition: 0.2s; }
+
+        .search-area { padding: 0 20px; margin: 15px 0; flex-shrink: 0; }
+        .search-wrapper { position: relative; width: 100%; }
+        .search-input { width: 100%; padding: 12px 15px 12px 45px; border: 1px solid #e2e8f0; border-radius: 16px; background: #f8fafc; outline: none; transition: 0.2s; font-size: 14px; font-weight: 500; }
+        .search-input:focus { border-color: var(--color-forest-green); background: white; box-shadow: 0 0 0 4px rgba(56, 142, 60, 0.05); }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-forest-green); font-size: 16px; }
+
+        .scroll-content { flex-grow: 1; overflow-y: auto; padding: 0 20px 100px 20px; -webkit-overflow-scrolling: touch; }
+        .scroll-content::-webkit-scrollbar { width: 0; background: transparent; }
+
+        .content-header { padding: 10px 0 5px 0; }
+        .category-main-title { font-family: var(--font-secondary); font-size: 24px; font-weight: 700; color: var(--color-text-dark); }
+        
+        .category-heading { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px 0; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+        .subcategory-title { font-size: 14px; font-weight: 700; color: var(--color-sabah-earth); text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+        .hot-icon { color: #e11d48; }
+        .cold-icon { color: #0ea5e9; }
+
+        .menu-item { display: flex; gap: 15px; padding: 18px 0; cursor: pointer; transition: 0.2s; }
+        .menu-item:active { transform: scale(0.98); background: #fafafa; }
+        
+        .item-image-container { width: 90px; height: 90px; border-radius: 12px; overflow: hidden; border: 1px solid #f1f5f9; flex-shrink: 0; position: relative; background-color: #f8fafc; }
+        .item-image { width: 100%; height: 100%; object-fit: cover; }
+        .sold-out-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.4); color: white; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 900; }
+
+        .item-details { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .item-title { font-family: var(--font-secondary); font-size: 17px; font-weight: 700; margin: 0; color: var(--color-text-dark); line-height: 1.2; }
+        .item-description { font-size: 12px; color: #64748b; margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+
+        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+        .item-price { font-weight: 700; color: var(--color-forest-green); font-size: 16px; }
+
+        .add-btn { background: var(--color-forest-green); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+
+        .trait-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; color: #94a3b8; background: #f1f5f9; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+        .trait-tag.veg { color: #166534; background: #dcfce7; }
+        .trait-tag.sabah { color: #795548; background: #efebe9; }
+        .trait-tag.recommended { color: #b45309; background: #fef3c7; }
+
+        .status-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 25px; border-radius: 25px; z-index: 1000; font-weight: 700; font-size: 12px; opacity: 0; pointer-events: none; transition: 0.3s; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .status-toast.visible { opacity: 1; transform: translate(-50%, -10px); }
+
+        .translation-loading { opacity: 0.5; filter: blur(2px); transition: 0.3s; pointer-events: none; }
+    </style>
+</head>
+
+<body>
+    <div class="main-view">
+        <div class="menu-container">
+            <header class="menu-header">
+                <div class="brand-cluster">
+                    <a href="emenu.html" class="back-btn-circle">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <img src="assets/images/logo-sabah.png" alt="Logo" class="header-logo" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+                    <span class="site-name">HimbaaNest</span>
+                </div>
+                <a href="cart.html" class="text-purple-600 text-xl"><i class="fas fa-shopping-basket"></i></a>
+            </header>
+
+            <div class="search-area">
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="drink-search" placeholder="Search drinks..." class="search-input">
+                </div>
+            </div>
+            
+            <div class="scroll-content" id="translatable-content">
+                <div class="content-header">
+                    <span class="category-main-title">Drinks Hub</span>
+                </div>
+
+                <div id="hot-drinks-section">
+                    <div class="category-heading">
+                        <i class="fas fa-mug-hot hot-icon"></i>
+                        <h2 class="subcategory-title">Warming Brews</h2>
+                    </div>
+                    <div id="hot-drinks-list" class="item-list"></div>
+                </div>
+
+                <div id="cold-drinks-section">
+                    <div class="category-heading">
+                        <i class="fas fa-snowflake cold-icon"></i>
+                        <h2 class="subcategory-title">Chilled Refreshments</h2>
+                    </div>
+                    <div id="cold-drinks-list" class="item-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="status-toast" class="status-toast">Added to tray!</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test'; 
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSk2hNYwD3nOrbll3nwm6jeoSKlcXaDFQ",
+            authDomain: "himbaanest-emenu.firebaseapp.com",
+            projectId: "himbaanest-emenu",
+            storageBucket: "himbaanest-emenu.firebasestorage.app",
+            messagingSenderId: "495305252745",
+            appId: "1:495305252745:web:9b5defdc9be73afc85cb58"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Gemini API Configuration
+        const geminiApiKey = "AIzaSyCJ8sKGdWs7x6wYKLrCrkQynlyoSXsrCgo";
+        const modelName = "gemini-2.5-flash";
+        
+        let userId = null;
+        let allDrinkItems = [];
+
+        // Auto-Translation logic for Drinks
+        async function autoTranslateDrinks() {
+            const savedLang = localStorage.getItem('preferredLang');
+            if (!savedLang || savedLang === "English") return;
+
+            const toast = document.getElementById('status-toast');
+            const content = document.getElementById('translatable-content');
+            
+            toast.textContent = `Translating to ${savedLang}...`;
+            toast.classList.add('visible');
+            content.classList.add('translation-loading');
+
+            const elements = document.querySelectorAll('.category-main-title, .subcategory-title, .item-title, .item-description, .trait-tag');
+            const textsToTranslate = Array.from(elements).map(el => el.innerText);
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: JSON.stringify(textsToTranslate) }] }],
+                        systemInstruction: { parts: [{ text: `Translate these beverage menu labels and descriptions to ${savedLang}. Return ONLY a JSON array of strings.` }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                        const trans = JSON.parse(result.candidates[0].content.parts[0].text);
+                        elements.forEach((el, i) => { if (trans[i]) el.innerText = trans[i]; });
+                    }
+                }
+            } catch (err) { console.error("Translation skipped:", err); }
+            finally {
+                content.classList.remove('translation-loading');
+                setTimeout(() => {
+                    toast.classList.remove('visible');
+                    toast.textContent = "Added to tray!"; 
+                }, 1000);
+            }
+        }
+
+        function applyFilters() {
+            const localTerm = document.getElementById('drink-search').value.toLowerCase().trim();
+            const globalTerm = (localStorage.getItem('activeMenuSearch') || "").toLowerCase();
+            const activeTrait = localStorage.getItem('activeMenuTrait') || "all";
+            const finalTerm = localTerm || globalTerm;
+
+            const filtered = allDrinkItems.filter(item => {
+                const name = (item.name || "").toLowerCase();
+                const desc = (item.description || "").toLowerCase();
+                const matchesSearch = name.includes(finalTerm) || desc.includes(finalTerm);
+                const matchesTrait = (activeTrait === "all") || (item.traits && item.traits.includes(activeTrait));
+                return matchesSearch && matchesTrait;
+            });
+
+            const hot = filtered.filter(d => d.drinkType === 'hot');
+            const cold = filtered.filter(d => d.drinkType === 'cold');
+            renderDrinks(hot, cold);
+        }
+
+        function renderDrinks(hot, cold) {
+            const hotList = document.getElementById('hot-drinks-list');
+            const coldList = document.getElementById('cold-drinks-list');
+
+            const createHtml = (item) => {
+                const isAvail = item.available !== false;
+                const traitsArr = item.traits || [];
+                const traitsHtml = traitsArr.map(t => {
+                    if (t === 'vegetarian') return `<span class="trait-tag veg">Veg</span>`;
+                    if (t === 'sabah') return `<span class="trait-tag sabah">Sabah</span>`;
+                    if (t === 'recommended') return `<span class="trait-tag recommended">⭐ Recommended</span>`;
+                    return `<span class="trait-tag">${t}</span>`;
+                }).join('');
+
+                return `
+                    <div class="menu-item" onclick="${isAvail ? `window.location.href='product_detail.html?id=${item.id}'` : ''}">
+                        <div class="item-image-container">
+                            <img src="${item.image_url}" class="item-image" onerror="this.src='https://placehold.co/100x100?text=Drink'">
+                            ${!isAvail ? `<div class="sold-out-badge">SOLD OUT</div>` : ''}
+                        </div>
+                        <div class="item-details">
+                            <h3 class="item-title">${item.name}</h3>
+                            <div class="flex flex-wrap gap-1 my-1">${traitsHtml}</div>
+                            <p class="item-description">${item.description || 'Refreshing beverage.'}</p>
+                            <div class="item-footer">
+                                <span class="item-price">RM ${parseFloat(item.price).toFixed(2)}</span>
+                                ${isAvail ? `
+                                    <button class="add-btn" onclick="event.stopPropagation(); quickAdd('${item.id}', '${item.name}', ${item.price}, '${item.image_url}')">
+                                        <i class="fas fa-plus"></i>
+                                    </button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <hr style="border:none; border-top:1px solid #f1f5f9; margin:0;">
+                `;
+            };
+
+            hotList.innerHTML = hot.length ? hot.map(createHtml).join('') : '<p class="text-center py-6 opacity-30 text-xs italic">No hot brews found.</p>';
+            coldList.innerHTML = cold.length ? cold.map(createHtml).join('') : '<p class="text-center py-6 opacity-30 text-xs italic">No chilled refreshments found.</p>';
+            
+            // Trigger translation after dynamic render
+            autoTranslateDrinks();
+        }
+
+        window.quickAdd = async (id, name, price, img) => {
+            if (!userId) return;
+            const ref = doc(db, 'artifacts', appId, 'users', userId, 'cart', 'current');
+            await runTransaction(db, async (t) => {
+                const snap = await t.get(ref);
+                let items = snap.exists() ? snap.data().items || {} : {};
+                items[id] = { itemId: id, name, price: parseFloat(price), image_url: img, quantity: (items[id]?.quantity || 0) + 1 };
+                t.set(ref, { userId, items, tableNumber: localStorage.getItem('tableNumber') || "??", updatedAt: serverTimestamp(), status: 'active' }, { merge: true });
+            });
+            const toast = document.getElementById('status-toast');
+            toast.textContent = "Added to tray!";
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 2000);
+        };
+
+        async function init() {
+            const userCred = await signInAnonymously(auth);
+            userId = userCred.user.uid;
+            document.getElementById('drink-search').addEventListener('input', applyFilters);
+
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'menu_items'), (snap) => {
+                const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                allDrinkItems = items.filter(i => (i.category || '').toLowerCase().includes('drink'));
+                applyFilters();
+            });
+        }
+        init();
+    </script>
+</body>
+</html>

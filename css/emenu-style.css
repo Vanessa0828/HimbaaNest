@@ -1,0 +1,252 @@
+/* --- Root Variables for a consistent color palette --- */
+:root {
+    --color-matcha-light: #E8F5E9;
+    --color-matcha-medium: #A5D6A7;
+    --color-matcha-dark: #66BB6A;
+    --color-forest-green: #388E3C; 
+    --color-sabah-earth: #795548; 
+    --color-text-dark: #333333;
+    --color-text-light: #FFFFFF;
+    --color-card-bg: rgba(255, 255, 255, 0.95);
+    --font-primary: 'Quicksand', sans-serif;
+    --font-secondary: 'Noto Serif', serif;
+}
+
+/* --- Base Styles and Background --- */
+body {
+    font-family: var(--font-primary);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-dark);
+    line-height: 1.6;
+    background: url('../assets/images/mainpage.jpg') no-repeat center center fixed; 
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+body::before { /* Background Overlay */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+    z-index: 1;
+}
+
+.main-view {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5vw;
+    box-sizing: border-box;
+    z-index: 2;
+    overflow-y: hidden;
+}
+
+/* Scrollbar hiding for cleaner look */
+.scroll-content, .filter-bar, .menu-categories {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scroll-content::-webkit-scrollbar, .filter-bar::-webkit-scrollbar, .menu-categories::-webkit-scrollbar {
+    display: none;
+}
+
+/* --- Menu Container (The White Card) --- */
+.menu-container {
+    background-color: var(--color-card-bg);
+    border-radius: 20px;
+    padding: 20px 0; 
+    max-width: 450px; 
+    width: 95vw; 
+    min-height: 90vh; 
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden; 
+}
+
+/* --- Menu Header --- */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5vw 15px 5vw; 
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    margin-bottom: 15px;
+}
+.brand-info { display: flex; align-items: center; gap: 10px; }
+.header-logo { width: 35px; height: 35px; background-color: var(--color-sabah-earth); border-radius: 50%; padding: 5px; filter: invert(100%) saturate(0%) brightness(150%); }
+.site-name { font-family: var(--font-secondary); font-size: 20px; font-weight: 700; color: var(--color-sabah-earth); }
+.header-icons .cart-icon { font-size: 24px; color: var(--color-forest-green); cursor: pointer; }
+
+/* --- Search Bar --- */
+.search-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 5vw; 
+    margin-bottom: 15px; 
+}
+.search-input-wrapper { flex-grow: 1; position: relative; }
+.search-input { width: 100%; padding: 10px 15px 10px 45px; border: 1px solid var(--color-matcha-medium); border-radius: 25px; font-family: var(--font-primary); font-size: 14px; background-color: var(--color-matcha-light); outline: none; }
+.search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--color-forest-green); }
+.menu-toggle-icon { font-size: 24px; color: var(--color-forest-green); cursor: pointer; }
+
+/* --- Scrollable Content Wrapper --- */
+.scroll-content {
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+/* --- LIVE STATUS DOCK (Mini Tracker Pill) --- */
+.status-dock {
+    padding: 0 5vw 15px 5vw;
+    animation: slideDown 0.5s ease-out;
+}
+.status-dock.hidden { display: none; }
+.status-dock-content {
+    background: linear-gradient(135deg, var(--color-forest-green) 0%, #2E7D32 100%);
+    border-radius: 18px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 20px rgba(56, 142, 60, 0.25);
+    cursor: pointer;
+}
+.status-icon-wrapper {
+    width: 36px; height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px;
+}
+.pulse-status { animation: statusPulse 1.8s infinite; }
+@keyframes statusPulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.status-info { flex-grow: 1; }
+.status-label { font-size: 9px; font-weight: 800; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); margin: 0; }
+.status-value { font-size: 13px; font-weight: 700; color: white; margin: 0; }
+
+/* --- ORDER HISTORY SUMMARY (Mini List Box) --- */
+.order-history-mini {
+    margin: 0 5vw 20px 5vw;
+    background-color: white;
+    border-radius: 18px;
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    overflow: hidden;
+}
+.order-history-mini.hidden { display: none; }
+.summary-header {
+    background-color: #fcfcfc;
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #eee;
+    cursor: pointer;
+}
+.summary-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--color-sabah-earth); letter-spacing: 0.5px; }
+.view-all-link { font-size: 10px; font-weight: 700; color: var(--color-forest-green); }
+.summary-items-list {
+    padding: 12px 15px;
+    max-height: 100px;
+    overflow-y: auto;
+}
+.summary-item-row {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.summary-item-row:last-child { margin-bottom: 0; }
+
+/* --- Filter Bar Styles --- */
+.filter-bar {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 5vw 20px 5vw;
+    gap: 10px;
+    align-items: center;
+}
+.filter-btn {
+    flex-shrink: 0;
+    padding: 8px 15px;
+    border: 1px solid var(--color-matcha-medium);
+    border-radius: 20px;
+    background-color: var(--color-matcha-light);
+    color: var(--color-forest-green);
+    font-size: 13px; 
+    font-weight: 600;
+    cursor: pointer;
+}
+.filter-btn.active { background-color: var(--color-forest-green); color: white; border-color: var(--color-forest-green); }
+
+/* --- MONTHLY TOP SELLER --- */
+.top-seller-section { padding: 0 5vw 20px 5vw; }
+.recommendation-header { font-size: 18px; font-weight: 700; color: var(--color-sabah-earth); margin-bottom: 12px; }
+.recommendation-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background-color: var(--color-matcha-light); 
+    border-radius: 15px; padding: 12px;
+    border: 1px solid var(--color-matcha-medium);
+    cursor: pointer;
+}
+.seller-image { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.seller-details { flex-grow: 1; padding: 0 12px; }
+.seller-tag { font-size: 10px; font-weight: 700; color: var(--color-forest-green); text-transform: uppercase; margin: 0; }
+.seller-name { font-family: var(--font-secondary); font-size: 17px; font-weight: 700; margin: 2px 0; }
+.seller-price { font-size: 14px; font-weight: 700; color: var(--color-sabah-earth); }
+.view-btn { background-color: var(--color-forest-green); color: white; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+
+/* --- Menu Categories List --- */
+.menu-categories { padding: 0 5vw 20px 5vw; }
+.category-item {
+    display: flex; align-items: center;
+    background-color: white; border-radius: 15px; padding: 10px;
+    margin-bottom: 15px; text-decoration: none; color: inherit;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+.category-image { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; margin-right: 15px; }
+.category-title { font-family: var(--font-secondary); font-size: 18px; font-weight: 700; color: var(--color-sabah-earth); }
+
+/* --- Floating Chat Button --- */
+.chat-fab {
+    position: absolute; bottom: 20px; right: 20px; 
+    background-color: var(--color-forest-green); color: white;
+    border: none; border-radius: 50%; width: 55px; height: 55px;
+    font-size: 24px; display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); cursor: pointer; z-index: 10; 
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-15px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .menu-container { width: 98vw; }
+    .chat-fab { right: 15px; bottom: 15px; }
+}

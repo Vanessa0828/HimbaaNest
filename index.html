@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Welcome to HimbaaNest - Ranau Edition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* --- Integrated Homepage Styles --- */
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-matcha-dark: #66BB6A;
+            --color-forest-green: #064e3b; 
+            --color-sabah-earth: #795548;
+            --color-text-dark: #333333;
+            --color-text-light: #FFFFFF;
+            --color-card-bg: rgba(255, 255, 255, 0.96);
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            margin: 0; padding: 0;
+            color: var(--color-text-dark);
+            background: #f0f2f0 url('assets/images/mainpage.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(3px);
+            z-index: 1;
+        }
+
+        .main-view {
+            position: relative; z-index: 2;
+            width: 100%; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 5%; box-sizing: border-box;
+        }
+
+        .language-select-container {
+            position: absolute; top: 20px; right: 20px; z-index: 100;
+        }
+
+        .language-dropdown {
+            background: white; border: 2px solid var(--color-matcha-medium); border-radius: 20px;
+            padding: 8px 15px; font-size: 12px; font-weight: 700;
+            color: var(--color-forest-green); cursor: pointer; outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-card {
+            background-color: var(--color-card-bg); border-radius: 40px; 
+            padding: 90px 40px 50px 40px; max-width: 420px; width: 85vw;
+            text-align: center; box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4); 
+            position: relative; display: flex; flex-direction: column; align-items: center;
+            animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .logo-container {
+            position: absolute; top: -65px; left: 50%; transform: translateX(-50%);
+            background-color: white; border-radius: 50%;
+            width: 130px; height: 130px; border: 8px solid white; 
+            display: flex; justify-content: center; align-items: center; z-index: 5;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            overflow: hidden; 
+        }
+
+        .logo-img { width: 100%; height: 100%; object-fit: cover; }
+
+        .welcome-title { font-family: var(--font-secondary); font-size: clamp(24px, 6vw, 30px); font-weight: 700; color: var(--color-forest-green); margin: 0 0 10px 0; line-height: 1.2; }
+        .highlight { color: var(--color-sabah-earth); }
+        .card-description { font-size: 15px; color: #555; line-height: 1.7; margin-bottom: 35px; padding: 0 10px; }
+
+        .start-btn {
+            background-color: var(--color-forest-green); color: var(--color-text-light);
+            border: none; border-radius: 30px; padding: 18px 45px; 
+            font-size: 16px; font-weight: 700; width: 100%; max-width: 280px; 
+            cursor: pointer; transition: all 0.3s ease; text-transform: uppercase;
+            letter-spacing: 1.5px; box-shadow: 0 12px 25px rgba(6, 78, 59, 0.3);
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            text-decoration: none;
+        }
+
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 18px 35px rgba(6, 78, 59, 0.4); }
+
+        #table-alert {
+            background-color: var(--color-matcha-light); color: var(--color-forest-green); 
+            padding: 8px 20px; border-radius: 20px; font-size: 12px; font-weight: 800; 
+            margin-bottom: 20px; border: 1px solid var(--color-matcha-medium); 
+            display: none; align-items: center; gap: 8px;
+        }
+
+        .translation-loading { opacity: 0.6; filter: blur(2px); pointer-events: none; }
+        
+        #status-toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: white; padding: 12px 25px; border-radius: 30px;
+            font-size: 12px; font-weight: 700; display: none; z-index: 1000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-view">
+        <div class="language-select-container">
+            <select id="global-language-selector" class="language-dropdown">
+                <option value="English">🇬🇧 English</option>
+                <option value="Malay">🇲🇾 Bahasa Melayu</option>
+                <option value="Chinese">🇨🇳 中文</option>
+                <option value="Japanese">🇯🇵 日本語</option>
+            </select>
+        </div>
+
+        <div class="welcome-card" id="welcome-card-content">
+            <div class="logo-container">
+                <img src="assets/images/logo-sabah.png" alt="HimbaaNest" class="logo-img" onerror="this.src='https://placehold.co/200x200?text=HimbaaNest'">
+            </div>
+
+            <h1 class="welcome-title" id="hero-title">Welcome to <span class="highlight">HimbaaNest</span></h1>
+            
+            <div id="table-alert">
+                <i class="fas fa-qrcode"></i> Ordering for Table <span id="table-id-val">--</span>
+            </div>
+
+            <p class="card-description" id="hero-desc">
+                Immerse yourself in the authentic flavors of Ranau! Scan, browse, and order with ease.
+                Experience the warmth of Sabah hospitality, delivered fresh to your table.
+            </p>
+
+            <a href="emenu.html" class="start-btn" id="start-btn">
+                <span>Start Ordering</span>
+                <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+    </div>
+
+    <div id="status-toast">Translating...</div>
+
+    <script type="module">
+        // --- API CONFIGURATION ---
+        const apiKey = "AIzaSyCJ8sKGdWs7x6wYKLrCrkQynlyoSXsrCgo"; 
+        // Updated model below:
+        const modelName = "gemini-2.5-flash";
+
+        const selector = document.getElementById('global-language-selector');
+        const cardContent = document.getElementById('welcome-card-content');
+        const statusToast = document.getElementById('status-toast');
+
+        async function performTranslation(targetLang) {
+            if (targetLang === "English") {
+                localStorage.setItem('preferredLang', 'English');
+                location.reload(); return;
+            }
+
+            const cacheKey = `trans_cache_${targetLang}`;
+            if (sessionStorage.getItem(cacheKey)) {
+                apply(JSON.parse(sessionStorage.getItem(cacheKey)), targetLang);
+                return;
+            }
+
+            statusToast.style.display = 'block';
+            statusToast.textContent = `Switching to ${targetLang}...`;
+            cardContent.classList.add('translation-loading');
+
+            const texts = ["Welcome to", document.getElementById('hero-desc').innerText.trim(), "Start Ordering"];
+
+            try {
+                // Request using the updated Gemini model
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: JSON.stringify(texts) }] }],
+                        systemInstruction: { parts: [{ text: `Translate these to ${targetLang}. Keep "HimbaaNest", "Ranau", and "Sabah" as they are. Return ONLY a JSON array of 3 strings.` }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                const data = await res.json();
+                const translated = JSON.parse(data.candidates[0].content.parts[0].text);
+                sessionStorage.setItem(cacheKey, JSON.stringify(translated));
+                apply(translated, targetLang);
+            } catch (e) {
+                console.error("Translation Error:", e);
+                statusToast.textContent = "Translation unavailable";
+                setTimeout(() => statusToast.style.display = 'none', 3000);
+            } finally {
+                cardContent.classList.remove('translation-loading');
+            }
+        }
+
+        function apply(arr, lang) {
+            document.getElementById('hero-title').innerHTML = `${arr[0]} <span class="highlight">HimbaaNest</span>`;
+            document.getElementById('hero-desc').innerText = arr[1];
+            document.getElementById('start-btn').querySelector('span').innerText = arr[2];
+            localStorage.setItem('preferredLang', lang);
+            statusToast.textContent = "Language updated!";
+            setTimeout(() => statusToast.style.display = 'none', 2000);
+        }
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const table = urlParams.get('table');
+            const savedLang = localStorage.getItem('preferredLang');
+
+            if (table) {
+                localStorage.setItem('tableNumber', table);
+                document.getElementById('table-id-val').textContent = table;
+                document.getElementById('table-alert').style.display = 'flex';
+            }
+
+            if (savedLang && savedLang !== "English") {
+                selector.value = savedLang;
+                performTranslation(savedLang);
+            }
+
+            selector.addEventListener('change', (e) => performTranslation(e.target.value));
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HimbaaNest Admin Entry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- Root Variables (Reused for consistency) --- */
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-matcha-dark: #66BB6A;
+            --color-forest-green: #388E3C; 
+            --color-sabah-earth: #795548; 
+            --color-text-dark: #333333;
+            --color-text-light: #FFFFFF;
+            --color-card-bg: rgba(255, 255, 255, 0.95);
+            --color-error: #D32F2F;
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        /* --- Base Styles and Background --- */
+        body {
+            font-family: var(--font-primary);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-dark);
+            line-height: 1.6;
+            background: url('assets/images/mainpage.jpg') no-repeat center center fixed; 
+            background-size: cover;
+            /* Use flexbox on body for primary centering */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+        body::before { /* Background Overlay */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3); 
+            backdrop-filter: blur(3px);
+            z-index: 1;
+        }
+        .main-view {
+            position: relative;
+            width: 100%;
+            height: 100vh; 
+            /* Main-view is now centered by the body, so it just needs full size */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center; 
+            padding: 2.5vw;
+            box-sizing: border-box;
+            z-index: 2;
+        }
+
+        /* --- Login Card Container --- */
+        .login-container {
+            background-color: var(--color-card-bg);
+            border-radius: 20px;
+            padding: 30px 40px; 
+            max-width: 400px; 
+            width: 90vw; 
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            /* Ensure the card does not shrink or scroll out of view */
+            flex-shrink: 0; 
+        }
+
+        .logo-area {
+            margin-bottom: 30px;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-sabah-earth); 
+            border-radius: 50%;
+            padding: 10px;
+            filter: invert(100%) saturate(0%) brightness(150%);
+            margin-bottom: 10px;
+        }
+
+        .login-title {
+            font-family: var(--font-secondary);
+            font-size: 28px;
+            color: var(--color-forest-green);
+            margin: 0;
+        }
+
+        .login-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin: 5px 0 0 0;
+        }
+
+        /* --- Form Styling --- */
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--color-sabah-earth);
+            font-size: 14px;
+        }
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--color-matcha-medium);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: var(--color-matcha-light);
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            font-family: var(--font-primary);
+        }
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--color-forest-green);
+            box-shadow: 0 0 0 2px rgba(56, 142, 60, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            background-color: var(--color-sabah-earth); 
+            color: var(--color-text-light);
+            border: none;
+            border-radius: 30px;
+            padding: 15px 0;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.2s ease, transform 0.1s;
+            margin-top: 10px;
+        }
+        .login-btn:hover {
+            background-color: var(--color-forest-green); 
+            transform: translateY(-1px);
+        }
+
+        .role-switch {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .role-switch a {
+            color: var(--color-forest-green);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .role-switch a:hover {
+            color: var(--color-sabah-earth);
+            text-decoration: underline;
+        }
+
+
+        /* --- Status Message --- */
+        .status-message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--color-text-light);
+            background-color: var(--color-forest-green);
+            transition: opacity 0.3s;
+        }
+        .status-message.error {
+            background-color: var(--color-error);
+        }
+        .status-message.hidden {
+            display: none;
+        }
+
+        /* --- Sign Up Form Specifics (Ensure consistency) --- */
+        .auth-form {
+            padding-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .auth-form.hidden {
+            display: none;
+        }
+
+        .super-admin-note {
+            background-color: #FF9800; /* Warning color */
+            color: var(--color-text-dark);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .super-admin-note i {
+            color: #CC6600;
+        }
+
+        .signup-btn {
+            background-color: var(--color-forest-green); 
+        }
+        .signup-btn:hover {
+            background-color: var(--color-matcha-dark);
+            transform: translateY(-1px);
+        }
+
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 25px 20px;
+                width: 95vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-view">
+        <div class="login-container">
+            <div class="logo-area">
+                <img src="assets/images/logo-sabah.png" alt="Logo" class="login-logo" onerror="this.style.display='none'">
+                <h1 class="login-title">HimbaaNest</h1>
+                <p class="login-subtitle" id="form-subtitle">Staff Portal</p>
+            </div>
+
+            <div id="status-message" class="status-message hidden"></div>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form" class="auth-form">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" id="signin-btn" class="login-btn">Sign In</button>
+                <div class="role-switch">
+                    <a href="#" onclick="showForm('reset')">Forgot Password?</a> | 
+                    <a href="#" onclick="showForm('register')">Register New Account</a>
+                </div>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="register-form" class="auth-form hidden">
+                <div class="super-admin-note">
+                    <i class="fas fa-info-circle"></i> Your email must be pre-authorized by a Super Admin.
+                </div>
+                <div class="input-group">
+                    <label>Your Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Set Password</label>
+                    <input type="password" id="reg-password" placeholder="Min 6 characters" required>
+                </div>
+                <button type="submit" id="register-btn" class="login-btn signup-btn">Create Account</button>
+                <div class="role-switch">
+                    <a href="#" onclick="showForm('login')">Back to Sign In</a>
+                </div>
+            </form>
+
+            <!-- RESET FORM -->
+            <form id="reset-form" class="auth-form hidden">
+                <div class="input-group">
+                    <label>Recovery Email</label>
+                    <input type="email" id="reset-email" placeholder="Enter your registered email" required>
+                </div>
+                <button type="submit" id="reset-btn" class="login-btn">Send Reset Link</button>
+                <div class="role-switch">
+                    <a href="#" onclick="showForm('login')">Back to Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test';
+        const firebaseConfig = { apiKey: "AIzaSyDSk2hNYwD3nOrbll3nwm6jeoSKlcXaDFQ", authDomain: "himbaanest-emenu.firebaseapp.com", projectId: "himbaanest-emenu", storageBucket: "himbaanest-emenu.firebasestorage.app", messagingSenderId: "495305252745", appId: "1:495305252745:web:9b5defdc9be73afc85cb58" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
+
+        const statusEl = document.getElementById('status-message');
+        const showStatus = (msg, isErr) => { 
+            statusEl.textContent = msg; 
+            statusEl.classList.remove('hidden', 'error'); 
+            if(isErr) statusEl.classList.add('error'); 
+            statusEl.style.display='block'; 
+        };
+
+        window.showForm = (type) => {
+            document.querySelectorAll('form').forEach(f => f.classList.add('hidden'));
+            document.getElementById(`${type}-form`).classList.remove('hidden');
+            document.getElementById('form-subtitle').textContent = type === 'login' ? 'Staff Sign In' : (type === 'reset' ? 'Password Recovery' : 'New Staff Registration');
+            statusEl.style.display = 'none';
+        };
+
+        // LOGIN
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('signin-btn');
+            btn.disabled = true; btn.textContent = "Signing In...";
+            try {
+                await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value);
+            } catch (e) { 
+                showStatus("Login failed: " + e.message, true); 
+                btn.disabled = false; btn.textContent = "Sign In";
+            }
+        };
+
+        // REGISTER
+        document.getElementById('register-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('register-btn');
+            const email = document.getElementById('reg-email').value.toLowerCase();
+            const pass = document.getElementById('reg-password').value;
+            
+            btn.disabled = true; btn.textContent = "Verifying...";
+
+            // Check Whitelist First
+            try {
+                const rolesSnap = await getDoc(doc(db, 'artifacts', appId, 'admin_roles', 'roles'));
+                if (!rolesSnap.exists()) throw new Error("System error: Roles DB missing");
+                
+                const r = rolesSnap.data();
+                const isAuthorized = (r.superAdmins?.includes(email) || r.admin?.includes(email) || r.staff?.includes(email));
+
+                if (!isAuthorized) {
+                    showStatus("Access Denied: Email not authorized by Super Admin.", true);
+                    btn.disabled = false; btn.textContent = "Create Account";
+                    return;
+                }
+
+                await createUserWithEmailAndPassword(auth, email, pass);
+                showStatus("Account created! Logging in...", false);
+            } catch (e) { 
+                showStatus(e.message, true); 
+                btn.disabled = false; btn.textContent = "Create Account";
+            }
+        };
+
+        // RESET - FIXED
+        document.getElementById('reset-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('reset-btn');
+            const emailValue = document.getElementById('reset-email').value;
+            
+            btn.disabled = true; btn.textContent = "Sending...";
+
+            try {
+                await sendPasswordResetEmail(auth, emailValue);
+                showStatus(`Reset link sent to ${emailValue}. Check Spam folder!`, false);
+                // Clear input and return to login after delay
+                document.getElementById('reset-email').value = "";
+                setTimeout(() => {
+                    window.showForm('login');
+                    btn.disabled = false;
+                    btn.textContent = "Send Reset Link";
+                }, 4000);
+            } catch (e) {
+                if(e.code === 'auth/user-not-found') {
+                    showStatus("No account found with this email. Please Register first.", true);
+                } else {
+                    showStatus("Error: " + e.message, true);
+                }
+                btn.disabled = false; 
+                btn.textContent = "Send Reset Link";
+            }
+        };
+
+        // REDIRECT LOGIC
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const rolesSnap = await getDoc(doc(db, 'artifacts', appId, 'admin_roles', 'roles'));
+                let role = 'staff';
+                if (rolesSnap.exists()) {
+                    const r = rolesSnap.data();
+                    const e = user.email.toLowerCase();
+                    if (r.superAdmins?.includes(e)) role = 'super';
+                    else if (r.admin?.includes(e)) role = 'admin';
+                }
+                window.location.href = `admin.html?role=${role}`;
+            }
+        });
+    </script>
+</body>
+</html>

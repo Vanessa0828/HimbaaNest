@@ -1,0 +1,276 @@
+/* --- Root Variables for a consistent color palette --- */
+:root {
+    --color-matcha-light: #E8F5E9; /* Very light, soft green */
+    --color-matcha-medium: #A5D6A7; /* Medium, calming green */
+    --color-matcha-dark: #66BB6A; /* Deeper, vibrant green for accents */
+    --color-forest-green: #388E3C; /* Darker green for text/emphasis */
+    --color-sabah-earth: #795548; /* Earthy brown, for warm accents */
+    --color-text-dark: #333333;
+    --color-text-light: #FFFFFF;
+    --color-card-bg: rgba(255, 255, 255, 0.95); /* Slightly off-white for card */
+    --font-primary: 'Quicksand', sans-serif; /* Friendly, modern sans-serif */
+    --font-secondary: 'Noto Serif', serif; /* Elegant serif for contrast */
+    
+    /* Responsive Scaling Variable */
+    --padding-main: 5%; 
+}
+
+/* --- Base Styles and Background --- */
+body {
+    font-family: var(--font-primary);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-dark);
+    line-height: 1.6;
+    background: #f0f2f0; /* Fallback color */
+    background-image: url('../assets/images/mainpage.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-attachment: fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+body::before { /* Background Overlay for contrast and blur effect */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.2); 
+    backdrop-filter: blur(2px); 
+    z-index: 1;
+}
+
+.main-view {
+    position: relative;
+    width: 100%;
+    height: 100vh; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; 
+    padding: var(--padding-main); 
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+/* --- Language Selector Styling --- */
+.language-select-container {
+    position: absolute;
+    top: 20px; 
+    right: 20px; 
+    z-index: 10;
+}
+
+.language-dropdown {
+    padding: 10px 20px;
+    border: 1px solid var(--color-matcha-medium);
+    border-radius: 25px;
+    background-color: var(--color-card-bg); 
+    color: var(--color-forest-green);
+    font-weight: 700;
+    font-size: 14px;
+    appearance: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 18px;
+    padding-right: 35px;
+}
+
+.language-dropdown:hover {
+    border-color: var(--color-matcha-dark);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* --- Welcome Card Styling --- */
+.welcome-card {
+    background-color: var(--color-card-bg);
+    border-radius: 30px; 
+    padding: 80px 40px 40px 40px;
+    max-width: 420px;
+    width: 85vw;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+}
+
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* --- Logo Area Styling --- */
+.logo-area {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--color-forest-green); 
+    border-radius: 50%;
+    padding: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    width: 100px; 
+    height: 100px;
+    border: 6px solid var(--color-card-bg); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+.card-logo {
+    width: 70px; 
+    height: 70px;
+    object-fit: contain; 
+    filter: invert(100%) saturate(0%) brightness(150%); 
+}
+
+/* --- Badges --- */
+.status-badge {
+    background: #E8F5E9;
+    color: #2E7D32;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    background: #4CAF50;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px #4CAF50;
+}
+
+/* --- Table Alert Badge --- */
+#table-alert {
+    background-color: var(--color-matcha-light);
+    color: var(--color-forest-green);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    border: 1px solid var(--color-matcha-medium);
+    display: none; /* Controlled by JS in index.html */
+    align-items: center;
+    gap: 8px;
+}
+
+/* --- Text Styling --- */
+.welcome-title {
+    font-family: var(--font-secondary); 
+    font-size: clamp(26px, 6vw, 32px); 
+    font-weight: 700;
+    color: var(--color-forest-green);
+    margin: 0 0 5px 0;
+    line-height: 1.2;
+}
+
+.location-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-sabah-earth);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.highlight {
+    color: var(--color-sabah-earth); 
+}
+
+.card-description {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    padding: 0 15px;
+}
+
+/* --- Buttons --- */
+.start-btn {
+    background-color: var(--color-matcha-dark); 
+    color: var(--color-text-light);
+    border: none;
+    border-radius: 30px;
+    padding: 18px 40px; 
+    font-size: 17px;
+    font-weight: 700;
+    width: 100%; 
+    max-width: 280px; 
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 10px 20px rgba(102, 187, 106, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.start-btn:hover {
+    background-color: var(--color-forest-green); 
+    box-shadow: 0 15px 30px rgba(56, 142, 60, 0.4);
+    transform: translateY(-3px); 
+}
+
+/* --- Social Footer --- */
+.social-links {
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+}
+
+.social-icon {
+    color: var(--color-sabah-earth);
+    font-size: 18px;
+    opacity: 0.6;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.social-icon:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    color: var(--color-forest-green);
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 768px) {
+    .welcome-card { padding: 80px 25px 40px 25px; width: 90vw; }
+    .logo-area { width: 90px; height: 90px; top: -45px; }
+    .card-logo { width: 60px; height: 60px; }
+}
+
+@media (max-width: 480px) {
+    .welcome-card { padding: 70px 20px 30px 20px; width: 92vw; }
+    .logo-area { width: 85px; height: 85px; top: -42px; }
+    .card-logo { width: 55px; height: 55px; }
+    .start-btn { max-width: 250px; font-size: 15px; padding: 15px 30px; }
+}

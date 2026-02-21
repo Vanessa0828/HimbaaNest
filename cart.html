@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HimbaaNest - Order Hub</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-forest-green: #388E3C; 
+            --color-sabah-earth: #795548; 
+            --color-text-dark: #1e293b;
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            margin: 0; padding: 0;
+            background: #f8fafc url('assets/images/mainpage.jpg') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            display: flex; justify-content: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 1;
+        }
+
+        .main-view {
+            position: relative; z-index: 2;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .menu-container {
+            background-color: #ffffff;
+            width: 100%; max-width: 450px; height: 100%;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 60px rgba(0,0,0,0.12);
+            position: relative;
+        }
+
+        @media (min-width: 450px) {
+            .menu-container { height: 92vh; border-radius: 28px; margin-top: 4vh; border: 1px solid rgba(0,0,0,0.05); }
+        }
+
+        .menu-header {
+            flex-shrink: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .brand-cluster { display: flex; align-items: center; gap: 10px; }
+        .header-logo { 
+            width: 38px; height: 38px; 
+            background-color: white; border-radius: 50%; 
+            object-fit: cover; border: 1px solid var(--color-matcha-medium);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .site-name { font-family: var(--font-secondary); font-size: 20px; font-weight: 700; color: var(--color-sabah-earth); }
+        .table-badge {
+            background: var(--color-forest-green); color: white;
+            padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .scroll-content {
+            flex-grow: 1; overflow-y: auto; 
+            padding: 20px; padding-bottom: 150px; 
+            scrollbar-width: none;
+        }
+        .scroll-content::-webkit-scrollbar { display: none; }
+
+        /* Translation Blur Effect */
+        .translation-loading { opacity: 0.5; filter: blur(4px); transition: 0.3s; pointer-events: none; }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--color-forest-green), #14532d);
+            border-radius: 24px; padding: 25px; margin-bottom: 30px;
+            color: white; position: relative;
+            box-shadow: 0 15px 30px -10px rgba(22, 101, 52, 0.4);
+        }
+        .summary-label { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.7; letter-spacing: 1px; }
+        .summary-amount { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-top: 4px; }
+
+        .section-tag {
+            font-size: 10px; font-weight: 900; color: #94a3b8; 
+            text-transform: uppercase; letter-spacing: 2px;
+            margin: 0 0 15px 8px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .ticket {
+            background: white; border: 1px solid #e2e8f0; 
+            border-radius: 22px; padding: 20px; margin-bottom: 18px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+        .ticket.draft { border: 2.5px solid var(--color-forest-green); background: #fcfdfc; }
+
+        .ticket-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px dashed #e2e8f0; }
+        .ticket-no { font-size: 11px; font-weight: 800; color: #64748b; }
+        
+        .badge { font-size: 9px; font-weight: 900; padding: 5px 12px; border-radius: 8px; text-transform: uppercase; }
+        .badge.pending { background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+        .badge.preparing { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; animation: pulseBlue 2s infinite; }
+        .badge.ready { background: #f0fdf4; color: #16a34a; border: 2px solid #16a34a; animation: pulseGreen 1.5s infinite; }
+        .badge.completed { background: #f8fafc; color: #94a3b8; opacity: 0.6; }
+        .badge.draft { background: #fdf2f8; color: #db2777; }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+        @keyframes pulseBlue { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .row { display: flex; align-items: center; margin-bottom: 14px; font-size: 15px; }
+        .qty { font-weight: 800; color: var(--color-forest-green); width: 35px; }
+        .name { flex-grow: 1; font-weight: 600; color: var(--color-text-dark); line-height: 1.2; }
+        .price { font-weight: 700; color: var(--color-sabah-earth); margin-left: 12px; }
+        .trash { color: #ef4444; margin-left: 15px; padding: 5px; cursor: pointer; }
+
+        .tag { font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; margin-right: 6px; }
+        .tag.f { background: #dcfce7; color: #166534; }
+        .tag.d { background: #dbeafe; color: #1e40af; }
+        .tag.a { background: #ffedd5; color: #9a3412; }
+
+        .footer {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: white; padding: 20px 20px 40px 20px;
+            border-top: 1px solid #f1f5f9; box-shadow: 0 -15px 35px rgba(0,0,0,0.06);
+            z-index: 30; box-sizing: border-box;
+        }
+        .footer-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .label-sm { font-size: 13px; font-weight: 700; color: #94a3b8; }
+        .val-sm { font-size: 14px; font-weight: 800; color: var(--color-text-dark); }
+
+        .btn-order {
+            width: 100%; background: var(--color-sabah-earth); color: white;
+            padding: 18px; border-radius: 18px; border: none;
+            font-size: 16px; font-weight: 800;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 12px 25px -5px rgba(121, 85, 72, 0.4);
+            transition: 0.2s; cursor: pointer;
+        }
+        .btn-order:active { transform: scale(0.96); }
+        .btn-order:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+        .empty { text-align: center; padding: 60px 20px; border: 2px dashed #e2e8f0; border-radius: 24px; background: #fafbfc; }
+        .empty i { font-size: 45px; color: #cbd5e1; margin-bottom: 15px; display: block; }
+        .empty p { font-size: 14px; font-weight: 700; color: #94a3b8; }
+    </style>
+</head>
+
+<body>
+    <div class="main-view">
+        <div class="menu-container">
+            
+            <header class="menu-header">
+                <div class="brand-cluster">
+                    <img src="assets/images/logo-sabah.png" alt="HimbaaNest" class="header-logo" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+                    <span class="site-name">HimbaaNest</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="table-badge">Table <span id="ui-table-id">--</span></span>
+                    <a href="emenu.html" class="text-slate-300 text-xl"><i class="fas fa-times-circle"></i></a>
+                </div>
+            </header>
+
+            <div class="scroll-content" id="translatable-content">
+                
+                <div class="summary-card">
+                    <div>
+                        <p class="summary-label">Table Total (Unpaid)</p>
+                        <div id="grand-total" class="summary-amount">RM 0.00</div>
+                    </div>
+                    <i class="fas fa-receipt text-4xl opacity-20 absolute right-6 top-1/2 -translate-y-1/2"></i>
+                </div>
+
+                <div class="section-tag"><i class="fas fa-shopping-basket"></i> New Selection</div>
+                <div id="basket-view">
+                    <div class="empty">
+                        <i class="fas fa-utensils"></i>
+                        <p>Basket is empty</p>
+                        <a href="emenu.html" class="text-emerald-700 underline mt-2 block font-black">Browse Menu</a>
+                    </div>
+                </div>
+
+                <div id="tracking-view" class="hidden">
+                    <div class="section-tag" style="margin-top: 35px;"><i class="fas fa-satellite-dish"></i> Real-Time Tracking</div>
+                    <div id="history-view"></div>
+                </div>
+
+            </div>
+
+            <div class="footer">
+                <div class="footer-row">
+                    <span class="label-sm">Service Fee (Batch)</span>
+                    <span class="val-sm">RM 5.00</span>
+                </div>
+                <button id="send-btn" class="btn-order" disabled>
+                    <span>Send Order</span>
+                    <span id="basket-total">RM 0.00</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="served-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-md hidden p-6">
+        <div class="bg-white rounded-[35px] p-10 text-center max-w-xs shadow-2xl w-full border-b-8 border-emerald-600">
+            <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl text-emerald-600">
+                <i class="fas fa-concierge-bell"></i>
+            </div>
+            <h2 class="font-serif text-2xl text-slate-800 mb-2 font-bold" id="served-title">Food is Here!</h2>
+            <p class="text-slate-500 text-sm mb-8" id="served-desc">Your dishes have been served. Enjoy your Sabah feast!</p>
+            <button onclick="document.getElementById('served-modal').classList.add('hidden')" class="w-full bg-emerald-700 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl" id="served-confirm">Delicious!</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteField, setDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test'; 
+        const firebaseConfig = {
+          apiKey: "AIzaSyDSk2hNYwD3nOrbll3nwm6jeoSKlcXaDFQ",
+          authDomain: "himbaanest-emenu.firebaseapp.com",
+          projectId: "himbaanest-emenu",
+          storageBucket: "himbaanest-emenu.firebasestorage.app",
+          messagingSenderId: "495305252745",
+          appId: "1:495305252745:web:9b5defdc9be73afc85cb58"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Configuration Corrected:
+        const geminiApiKey = "AIzaSyCJ8sKGdWs7x6wYKLrCrkQynlyoSXsrCgo";
+        const modelName = "gemini-2.5-flash-lite";
+
+        let userId = null;
+        let menuCache = {};
+        const FEE = 5.00;
+        let prevStatus = {};
+        let currentOrderDocs = [];
+
+        // --- NEW: AUTO-TRANSLATION LOGIC ---
+        async function autoTranslateOrderHub() {
+            const savedLang = localStorage.getItem('preferredLang');
+            if (!savedLang || savedLang === "English") return;
+
+            const content = document.getElementById('translatable-content');
+            content.classList.add('translation-loading');
+
+            // Select labels, headers, button text, and modal text
+            const elements = document.querySelectorAll('.summary-label, .section-tag, .ticket-no, .badge, .label-sm, .btn-order span:first-child, .empty p, .empty a, #served-title, #served-desc, #served-confirm');
+            const textsToTranslate = Array.from(elements).map(el => el.innerText);
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: JSON.stringify(textsToTranslate) }] }],
+                        systemInstruction: { parts: [{ text: `Translate these order hub labels and alerts to ${savedLang}. Return ONLY a JSON array of strings.` }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const trans = JSON.parse(result.candidates[0].content.parts[0].text);
+                    elements.forEach((el, i) => { if (trans[i]) el.innerText = trans[i]; });
+                }
+            } catch (err) { console.error("Translation skipped:", err); }
+            finally {
+                content.classList.remove('translation-loading');
+            }
+        }
+
+        async function startApp() {
+            let user;
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                user = cred.user;
+            } else {
+                const cred = await signInAnonymously(auth);
+                user = cred.user;
+            }
+
+            if (user) {
+                userId = user.uid;
+                initRealTimeSync(userId);
+            }
+
+            onAuthStateChanged(auth, (u) => {
+                if (u && u.uid !== userId) {
+                    userId = u.uid;
+                    initRealTimeSync(userId);
+                }
+            });
+        }
+
+        function initRealTimeSync(uid) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tableNum = urlParams.get('table') || localStorage.getItem('tableNumber') || "??";
+            if (tableNum !== "??") localStorage.setItem('tableNumber', tableNum);
+            
+            document.getElementById('ui-table-id').textContent = tableNum;
+
+            onSnapshot(collection(db, 'artifacts', appId, 'users', uid, 'cart'), (snapshot) => {
+                currentOrderDocs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderOrderHub();
+            });
+
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'menu_items'), (snap) => {
+                snap.docs.forEach(d => { menuCache[d.id] = d.data(); });
+                if (currentOrderDocs.length > 0) renderOrderHub();
+            });
+        }
+
+        function renderOrderHub() {
+            const tableNum = localStorage.getItem('tableNumber') || "??";
+            const basket = currentOrderDocs.find(d => d.id === 'current');
+            const history = currentOrderDocs.filter(d => d.id !== 'current' && d.items && d.tableNumber === tableNum);
+
+            renderBasket(basket);
+            renderHistory(history);
+            calcTotals(basket, history);
+            checkStatusAlert(history);
+
+            // Trigger translation after rendering dynamic tickets
+            autoTranslateOrderHub();
+        }
+
+        function getTag(id) {
+            const item = menuCache[id];
+            if (!item) return ''; 
+            const c = (item.category || '').toLowerCase();
+            if (c.includes('drink')) return `<span class="tag d">Drink</span>`;
+            if (c.includes('addon') || c.includes('extra') || c.includes('side')) return `<span class="tag a">Side</span>`;
+            return `<span class="tag f">Food</span>`;
+        }
+
+        function renderBasket(basket) {
+            const container = document.getElementById('basket-view');
+            const btn = document.getElementById('send-btn');
+
+            if (!document.getElementById('basket-total')) {
+                btn.innerHTML = `<span>Send Order</span><span id="basket-total">RM 0.00</span>`;
+            }
+            const btnTotal = document.getElementById('basket-total');
+
+            if (!basket || !basket.items || Object.keys(basket.items).length === 0) {
+                container.innerHTML = `<div class="empty"><i class="fas fa-utensils"></i><p>Basket is empty</p></div>`;
+                btn.disabled = true; 
+                if(btnTotal) btnTotal.textContent = "RM 0.00";
+                return;
+            }
+
+            const items = Object.values(basket.items);
+            let sub = items.reduce((s, i) => s + (i.price * i.quantity), 0);
+            
+            container.innerHTML = `
+                <div class="ticket draft">
+                    <div class="ticket-top"><span class="ticket-no">Review Batch</span><span class="badge draft">Draft</span></div>
+                    ${items.map(i => `
+                        <div class="row">
+                            <span class="qty">${i.quantity}x</span>
+                            <div class="name">${getTag(i.itemId)} ${i.name}</div>
+                            <span class="price">RM ${(i.price * i.quantity).toFixed(2)}</span>
+                            <i class="fas fa-times-circle trash" onclick="removeItem('${i.itemId}')"></i>
+                        </div>
+                    `).join('')}
+                </div>`;
+
+            btn.disabled = false;
+            if(btnTotal) btnTotal.textContent = `RM ${(sub + FEE).toFixed(2)}`;
+            btn.onclick = () => sendOrder(basket);
+        }
+
+        function renderHistory(history) {
+            const container = document.getElementById('history-view');
+            const wrap = document.getElementById('tracking-view');
+            if (history.length === 0) { wrap.classList.add('hidden'); return; }
+            wrap.classList.remove('hidden');
+
+            history.sort((a,b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+
+            container.innerHTML = history.map(ord => {
+                const items = Object.values(ord.items || {});
+                const status = ord.status || 'pending';
+                return `
+                    <div class="ticket">
+                        <div class="ticket-top">
+                            <span class="ticket-no">#${ord.id.slice(-5).toUpperCase()}</span>
+                            <span class="badge ${status}">${status}</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${items.map(i => `
+                                <div class="row">
+                                    <span class="qty">${i.quantity}x</span>
+                                    <div class="name">${getTag(i.itemId)} ${i.name}</div>
+                                    <span class="price text-xs opacity-30">RM ${(i.price * i.quantity).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function calcTotals(basket, history) {
+            let grand = 0;
+            if (basket && basket.items) grand += Object.values(basket.items).reduce((s, i) => s + (i.price * i.quantity), 0) + FEE;
+            history.forEach(h => { 
+                if (h.status !== 'completed') { 
+                    grand += Object.values(h.items || {}).reduce((s, i) => s + (i.price * i.quantity), 0) + FEE; 
+                }
+            });
+            document.getElementById('grand-total').textContent = `RM ${grand.toFixed(2)}`;
+        }
+
+        function checkStatusAlert(history) {
+            history.forEach(o => {
+                if (o.status === 'completed' && prevStatus[o.id] && prevStatus[o.id] !== 'completed') {
+                    document.getElementById('served-modal').classList.remove('hidden');
+                    try { new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3').play().catch(()=>{}); } catch(e){}
+                }
+                prevStatus[o.id] = o.status;
+            });
+        }
+
+        window.removeItem = async (id) => {
+            const ref = doc(db, 'artifacts', appId, 'users', userId, 'cart', 'current');
+            await updateDoc(ref, { [`items.${id}`]: deleteField() });
+        };
+
+        async function sendOrder(basket) {
+            const btn = document.getElementById('send-btn');
+            btn.disabled = true; 
+            btn.innerHTML = '<span>Processing...</span> <i class="fas fa-spinner fa-spin"></i>';
+            try {
+                const orderId = `ord_${Date.now()}`;
+                const table = localStorage.getItem('tableNumber') || "??";
+                const payload = {
+                    ...basket, id: orderId, status: 'pending', paymentStatus: 'unpaid',
+                    tableNumber: table, userId, placedAt: serverTimestamp(), updatedAt: serverTimestamp()
+                };
+                const batch = writeBatch(db);
+                batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), payload);
+                batch.set(doc(db, 'artifacts', appId, 'users', userId, 'cart', orderId), payload);
+                batch.delete(doc(db, 'artifacts', appId, 'users', userId, 'cart', 'current'));
+                await batch.commit();
+            } catch (e) { 
+                console.error(e);
+                btn.disabled = false; 
+                btn.innerHTML = `<span>Send Order</span><span id="basket-total">RM 0.00</span>`;
+            }
+        }
+
+        window.onload = startApp;
+    </script>
+</body>
+</html>

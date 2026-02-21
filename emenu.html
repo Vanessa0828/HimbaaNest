@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HimbaaNest - Our Menu</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --color-matcha-light: #E8F5E9;
+            --color-matcha-medium: #A5D6A7;
+            --color-matcha-dark: #66BB6A;
+            --color-forest-green: #388E3C; 
+            --color-sabah-earth: #795548; 
+            --color-text-dark: #1e293b;
+            --color-text-light: #FFFFFF;
+            --color-card-bg: rgba(255, 255, 255, 0.95);
+            --font-primary: 'Quicksand', sans-serif;
+            --font-secondary: 'Noto Serif', serif;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            margin: 0; padding: 0;
+            color: var(--color-text-dark);
+            background: #f1f5f9 url('assets/images/mainpage.jpg') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            display: flex; justify-content: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1;
+        }
+
+        .main-view {
+            position: relative; z-index: 2;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .menu-container {
+            background-color: #ffffff;
+            width: 100%; max-width: 450px; height: 100%;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 450px) {
+            .menu-container { height: 92vh; border-radius: 24px; margin-top: 4vh; border: 1px solid rgba(0,0,0,0.05); }
+        }
+
+        .menu-header {
+            flex-shrink: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .brand-cluster { display: flex; align-items: center; gap: 8px; }
+        .header-logo { width: 30px; height: 30px; background: var(--color-sabah-earth); border-radius: 50%; padding: 5px; filter: invert(100%); }
+        .site-name { font-family: var(--font-secondary); font-size: 18px; font-weight: 700; color: var(--color-sabah-earth); }
+
+        .search-area { padding: 0 20px; margin: 15px 0; }
+        .search-wrapper { position: relative; width: 100%; }
+        .search-input { 
+            width: 100%; padding: 12px 15px 12px 45px; 
+            border: 1px solid #e2e8f0; border-radius: 16px; 
+            background: #f8fafc; outline: none; transition: 0.2s; 
+            font-size: 14px; font-weight: 500;
+        }
+        .search-input:focus { border-color: var(--color-forest-green); background: white; box-shadow: 0 0 0 4px rgba(56, 142, 60, 0.05); }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-forest-green); font-size: 16px; }
+
+        .scroll-content {
+            flex-grow: 1; overflow-y: auto; 
+            padding: 0 20px 100px 20px;
+            scrollbar-width: none;
+        }
+        .scroll-content::-webkit-scrollbar { display: none; }
+
+        .status-dock { margin-bottom: 20px; }
+        .status-pill {
+            background: linear-gradient(135deg, var(--color-forest-green), #14532d);
+            border-radius: 16px; padding: 12px 18px;
+            color: white; display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 8px 15px rgba(22, 101, 52, 0.2);
+            cursor: pointer;
+        }
+        .status-label { font-size: 9px; font-weight: 800; text-transform: uppercase; color: rgba(255,255,255,0.7); margin: 0; }
+        .status-value { font-size: 14px; font-weight: 700; color: white; margin: 0; }
+
+        .filter-bar { display: flex; overflow-x: auto; gap: 8px; margin-bottom: 25px; padding-bottom: 5px; scrollbar-width: none; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-btn {
+            white-space: nowrap; padding: 8px 16px; border-radius: 20px;
+            font-size: 12px; font-weight: 700; border: 1.5px solid #e2e8f0;
+            background: white; color: #64748b; cursor: pointer; transition: all 0.2s;
+        }
+        .filter-btn.active { background-color: var(--color-forest-green); color: white; border-color: var(--color-forest-green); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(56, 142, 60, 0.2); }
+
+        .top-pick-card {
+            background: #fff; border: 1.5px solid var(--color-matcha-medium);
+            border-radius: 20px; padding: 15px;
+            display: flex; align-items: center; gap: 15px;
+            margin-bottom: 30px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+        }
+        .top-pick-card:active { transform: scale(0.98); }
+        .seller-img { width: 75px; height: 75px; border-radius: 12px; object-fit: cover; background: #f8fafc; }
+        .seller-badge { font-size: 9px; font-weight: 800; color: var(--color-forest-green); text-transform: uppercase; letter-spacing: 0.5px; }
+        .seller-name { font-family: var(--font-secondary); font-size: 17px; font-weight: 700; color: var(--color-text-dark); margin: 2px 0; }
+        .seller-price { font-size: 14px; font-weight: 700; color: var(--color-sabah-earth); }
+
+        .section-title { font-family: var(--font-secondary); font-size: 20px; font-weight: 700; color: var(--color-sabah-earth); margin-bottom: 15px; display: block; }
+        .category-list { display: flex; flex-direction: column; gap: 15px; }
+        .category-item {
+            background: white; border: 1px solid #e2e8f0;
+            border-radius: 20px; padding: 12px;
+            display: flex; align-items: center; gap: 15px;
+            text-decoration: none; color: inherit;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: 0.2s;
+        }
+        .category-item:active { transform: scale(0.98); background: #f8fafc; }
+        .category-item.hidden { display: none !important; }
+        .cat-img { width: 65px; height: 65px; border-radius: 12px; object-fit: cover; }
+        .cat-name { font-weight: 700; font-size: 17px; color: var(--color-text-dark); display: block; }
+        .cat-desc { font-size: 11px; color: #94a3b8; font-weight: 500; }
+
+        .ai-shimmer { background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; height: 100px; border-radius: 20px; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        
+        .translation-loading { opacity: 0.5; filter: blur(2px); transition: 0.3s; }
+        #translation-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--color-forest-green); color: white; padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: 700; z-index: 1000; display: none; }
+    </style>
+</head>
+
+<body>
+    <div id="translation-toast">Translating menu...</div>
+
+    <div class="main-view">
+        <div class="menu-container">
+            <header class="menu-header">
+                <div class="brand-cluster">
+                    <img src="assets/images/logo-sabah.png" alt="Logo" class="header-logo">
+                    <span class="site-name">HimbaaNest</span>
+                </div>
+                <a href="cart.html" class="text-emerald-700 text-xl"><i class="fas fa-shopping-basket"></i></a>
+            </header>
+
+            <div class="search-area">
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="menu-search" placeholder="Search for dishes, drinks..." class="search-input">
+                </div>
+            </div>
+
+            <div class="scroll-content" id="translatable-content">
+                <div id="live-tracker" class="status-dock hidden">
+                    <div class="status-pill" onclick="location.href='cart.html'">
+                        <div>
+                            <p class="status-label">Table <span id="dock-table">--</span></p>
+                            <h4 id="dock-status" class="status-value">Tracking...</h4>
+                        </div>
+                        <i class="fas fa-chevron-right opacity-30"></i>
+                    </div>
+                </div>
+
+                <div id="filter-bar" class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">All Items</button>
+                    <button class="filter-btn" data-filter="recommended">Chef's Choice ⭐</button>
+                    <button class="filter-btn" data-filter="sabah">Sabah Origin</button>
+                    <button class="filter-btn" data-filter="vegetarian">Vegetarian</button>
+                    <button class="filter-btn" data-filter="spicy">Spicy 🔥</button>
+                </div>
+
+                <h3 class="recommendation-header">Monthly Top Pick</h3>
+                <div id="ai-loader" class="ai-shimmer"></div>
+                <div id="top-pick-card" class="top-pick-card hidden">
+                    <img id="top-pick-img" src="" class="seller-img" onerror="this.src='https://placehold.co/100x100?text=Top+Pick'">
+                    <div class="seller-details">
+                        <p class="seller-badge">Crowd Favorite</p>
+                        <h4 id="top-pick-name" class="seller-name">---</h4>
+                        <p id="top-pick-price" class="seller-price">RM --</p>
+                    </div>
+                    <i class="fas fa-plus-circle text-emerald-600"></i>
+                </div>
+
+                <span class="section-title">Menu Sections</span>
+                <div class="category-list">
+                    <a href="foods.html" class="category-item" data-category="foods">
+                        <img src="assets/images/food-category.jpg" class="cat-img" onerror="this.src='https://placehold.co/60x60?text=Food'">
+                        <div class="category-info">
+                            <span class="cat-name">Foods</span>
+                            <p class="cat-desc">Authentic Dusun mains & specialties</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-200"></i>
+                    </a>
+                    <a href="drinks.html" class="category-item" data-category="drinks">
+                        <img src="assets/images/drinks-category.jpeg" class="cat-img" onerror="this.src='https://placehold.co/60x60?text=Drink'">
+                        <div class="category-info">
+                            <span class="cat-name">Drinks</span>
+                            <p class="cat-desc">Traditional coffee & fresh juices</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-200"></i>
+                    </a>
+                    <a href="addons.html" class="category-item" data-category="addons">
+                        <img src="assets/images/addons-category.jpeg" class="cat-img" onerror="this.src='https://placehold.co/60x60?text=Extras'">
+                        <div class="category-info">
+                            <span class="cat-name">Add-ons</span>
+                            <p class="cat-desc">Extra rice, tuhau & side dips</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-200"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = 'himbaanest-local-test'; 
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJ8sKGdWs7x6wYKLrCrkQynlyoSXsrCgo",
+            authDomain: "himbaanest-emenu.firebaseapp.com",
+            projectId: "himbaanest-emenu",
+            storageBucket: "himbaanest-emenu.firebasestorage.app",
+            messagingSenderId: "495305252745",
+            appId: "1:495305252745:web:9b5defdc9be73afc85cb58",
+            measurementId: "G-VXTBZS3612"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        const geminiApiKey = "AIzaSyCJ8sKGdWs7x6wYKLrCrkQynlyoSXsrCgo";
+        // Updated model below:
+        const modelName = "gemini-2.5-flash-lite";
+
+        let userId = null;
+
+        async function autoTranslateUI() {
+            const savedLang = localStorage.getItem('preferredLang');
+            if (!savedLang || savedLang === "English" || !geminiApiKey) return;
+
+            const toast = document.getElementById('translation-toast');
+            const content = document.getElementById('translatable-content');
+            
+            toast.style.display = 'block';
+            content.classList.add('translation-loading');
+
+            const elements = document.querySelectorAll('.cat-name, .section-title, .recommendation-header, .seller-badge, .status-label, .filter-btn');
+            const textsToTranslate = Array.from(elements).map(el => el.innerText);
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: JSON.stringify(textsToTranslate) }] }],
+                        systemInstruction: { parts: [{ text: `Translate these restaurant labels to ${savedLang}. Keep "HimbaaNest" original. Return ONLY a JSON array.` }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Translation Service Unavailable");
+
+                const result = await response.json();
+                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                    const trans = JSON.parse(result.candidates[0].content.parts[0].text);
+                    elements.forEach((el, i) => { if (trans[i]) el.innerText = trans[i]; });
+                }
+            } catch (err) { 
+                console.error("Translation skipped:", err); 
+                toast.textContent = "Translation failed";
+            } finally {
+                content.classList.remove('translation-loading');
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                    toast.textContent = "Translating menu...";
+                }, 2000);
+            }
+        }
+
+        async function fetchTopPick() {
+            const card = document.getElementById('top-pick-card');
+            const loader = document.getElementById('ai-loader');
+            try {
+                // 1. Get Past Orders from Archives
+                const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'archives'));
+                const orders = snap.docs.map(d => d.data());
+                
+                if (orders.length === 0) { 
+                    loader.style.display = 'none'; 
+                    return; 
+                }
+
+                // 2. Tally items to find the most popular ID
+                const tally = {};
+                orders.forEach(o => {
+                    Object.values(o.items || {}).forEach(i => {
+                        tally[i.itemId] = (tally[i.itemId] || 0) + (i.quantity || 1);
+                    });
+                });
+
+                const winnerId = Object.keys(tally).reduce((a, b) => tally[a] > tally[b] ? a : b);
+
+                // 3. REFIX: Fetch FRESH item details from menu_items collection 
+                // This ensures we get the current image URL and price
+                const itemSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'menu_items', winnerId));
+                
+                if (itemSnap.exists()) {
+                    const winnerData = itemSnap.data();
+                    document.getElementById('top-pick-name').textContent = winnerData.name;
+                    document.getElementById('top-pick-price').textContent = `RM ${parseFloat(winnerData.price).toFixed(2)}`;
+                    
+                    // Cross-check for image property naming (image_url vs imageUrl)
+                    const imgUrl = winnerData.image_url || winnerData.imageUrl;
+                    if (imgUrl) {
+                        document.getElementById('top-pick-img').src = imgUrl;
+                    }
+                    
+                    card.onclick = () => window.location.href = `product_detail.html?id=${winnerId}`;
+                    loader.style.display = 'none'; 
+                    card.classList.remove('hidden');
+                } else {
+                    loader.style.display = 'none';
+                }
+                
+                autoTranslateUI();
+            } catch (e) { 
+                console.error("Top Pick Fetch Error:", e);
+                loader.style.display = 'none'; 
+            }
+        }
+
+        function trackStatus(uid) {
+            const dock = document.getElementById('live-tracker');
+            const tableNum = localStorage.getItem('tableNumber') || "??";
+            document.getElementById('dock-table').textContent = tableNum;
+
+            onSnapshot(collection(db, 'artifacts', appId, 'users', uid, 'cart'), (snap) => {
+                const active = snap.docs.map(d => d.data()).filter(c => c.status && c.status !== 'completed' && c.id !== 'current');
+                if (active.length > 0) {
+                    active.sort((a,b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+                    dock.classList.remove('hidden');
+                    document.getElementById('dock-status').textContent = active[0].status.toUpperCase();
+                } else { dock.classList.add('hidden'); }
+            });
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { const c = await signInAnonymously(auth); trackStatus(c.user.uid); }
+            else { trackStatus(user.uid); }
+        });
+
+        document.getElementById('menu-search').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            document.querySelectorAll('.category-item').forEach(item => {
+                const text = item.innerText.toLowerCase();
+                item.classList.toggle('hidden', term !== "" && !text.includes(term));
+            });
+        });
+
+        document.getElementById('filter-bar').onclick = (e) => {
+            const btn = e.target.closest('.filter-btn'); if (!btn) return;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const trait = btn.dataset.filter;
+            const CATEGORY_TAGS = { 'foods': ['sabah', 'vegetarian', 'spicy', 'recommended'], 'drinks': ['sabah', 'recommended'], 'addons': ['sabah', 'vegetarian', 'spicy', 'recommended'] };
+            document.querySelectorAll('.category-item').forEach(item => {
+                const tags = CATEGORY_TAGS[item.dataset.category] || [];
+                item.classList.toggle('hidden', trait !== 'all' && !tags.includes(trait));
+            });
+        };
+
+        fetchTopPick();
+    </script>
+</body>
+</html>
